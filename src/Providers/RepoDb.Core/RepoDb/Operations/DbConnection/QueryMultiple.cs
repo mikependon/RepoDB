@@ -9561,6 +9561,7 @@ namespace RepoDb
 
                         // T1
                         item1 = QueryMultipleInternal<T1>(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -9572,6 +9573,7 @@ namespace RepoDb
 
                         // T2
                         item2 = QueryMultipleInternal<T2>(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -10354,6 +10356,7 @@ namespace RepoDb
 
                         // T1
                         item1 = QueryMultipleInternal<T1>(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -10365,6 +10368,7 @@ namespace RepoDb
 
                         // T2
                         item2 = QueryMultipleInternal<T2>(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -10376,6 +10380,7 @@ namespace RepoDb
 
                         // T3
                         item3 = QueryMultipleInternal<T3>(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -11342,6 +11347,7 @@ namespace RepoDb
 
                         // T1
                         item1 = QueryMultipleInternal<T1>(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -11353,6 +11359,7 @@ namespace RepoDb
 
                         // T2
                         item2 = QueryMultipleInternal<T2>(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -11364,6 +11371,7 @@ namespace RepoDb
 
                         // T3
                         item3 = QueryMultipleInternal<T3>(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -11375,6 +11383,7 @@ namespace RepoDb
 
                         // T4
                         item4 = QueryMultipleInternal<T4>(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -12519,6 +12528,7 @@ namespace RepoDb
 
                         // T1
                         item1 = QueryMultipleInternal<T1>(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -12530,6 +12540,7 @@ namespace RepoDb
 
                         // T2
                         item2 = QueryMultipleInternal<T2>(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -12541,6 +12552,7 @@ namespace RepoDb
 
                         // T3
                         item3 = QueryMultipleInternal<T3>(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -12552,6 +12564,7 @@ namespace RepoDb
 
                         // T4
                         item4 = QueryMultipleInternal<T4>(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -12563,6 +12576,7 @@ namespace RepoDb
 
                         // T5
                         item5 = QueryMultipleInternal<T5>(connection,
+tableName: tableName5,
                             reader,
                             item5,
                             cacheKey5,
@@ -13885,6 +13899,7 @@ namespace RepoDb
 
                         // T1
                         item1 = QueryMultipleInternal<T1>(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -13896,6 +13911,7 @@ namespace RepoDb
 
                         // T2
                         item2 = QueryMultipleInternal<T2>(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -13907,6 +13923,7 @@ namespace RepoDb
 
                         // T3
                         item3 = QueryMultipleInternal<T3>(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -13918,6 +13935,7 @@ namespace RepoDb
 
                         // T4
                         item4 = QueryMultipleInternal<T4>(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -13929,6 +13947,7 @@ namespace RepoDb
 
                         // T5
                         item5 = QueryMultipleInternal<T5>(connection,
+tableName: tableName5,
                             reader,
                             item5,
                             cacheKey5,
@@ -13940,6 +13959,7 @@ namespace RepoDb
 
                         // T6
                         item6 = QueryMultipleInternal<T6>(connection,
+tableName: tableName6,
                             reader,
                             item6,
                             cacheKey6,
@@ -15440,6 +15460,7 @@ namespace RepoDb
 
                         // T1
                         item1 = QueryMultipleInternal<T1>(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -15451,6 +15472,7 @@ namespace RepoDb
 
                         // T2
                         item2 = QueryMultipleInternal<T2>(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -15462,6 +15484,7 @@ namespace RepoDb
 
                         // T3
                         item3 = QueryMultipleInternal<T3>(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -15473,6 +15496,7 @@ namespace RepoDb
 
                         // T4
                         item4 = QueryMultipleInternal<T4>(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -15484,6 +15508,7 @@ namespace RepoDb
 
                         // T5
                         item5 = QueryMultipleInternal<T5>(connection,
+tableName: tableName5,
                             reader,
                             item5,
                             cacheKey5,
@@ -15495,6 +15520,7 @@ namespace RepoDb
 
                         // T6
                         item6 = QueryMultipleInternal<T6>(connection,
+tableName: tableName6,
                             reader,
                             item6,
                             cacheKey6,
@@ -15506,6 +15532,7 @@ namespace RepoDb
 
                         // T7
                         item7 = QueryMultipleInternal<T7>(connection,
+tableName: tableName7,
                             reader,
                             item7,
                             cacheKey7,
@@ -16096,7 +16123,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? DbFieldCache.Get(connection, tableName1, transaction, enableValidation: true).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -16113,7 +16140,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? DbFieldCache.Get(connection, tableName2, transaction, enableValidation: true).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -16165,6 +16192,7 @@ namespace RepoDb
 
                     // T1
                     item1 = QueryMultipleInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -16176,6 +16204,7 @@ namespace RepoDb
 
                     // T2
                     item2 = QueryMultipleInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -16682,7 +16711,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? DbFieldCache.Get(connection, tableName1, transaction, enableValidation: true).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -16699,7 +16728,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? DbFieldCache.Get(connection, tableName2, transaction, enableValidation: true).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -16716,7 +16745,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? DbFieldCache.Get(connection, tableName3, transaction, enableValidation: true).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -16768,6 +16797,7 @@ namespace RepoDb
 
                     // T1
                     item1 = QueryMultipleInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -16779,6 +16809,7 @@ namespace RepoDb
 
                     // T2
                     item2 = QueryMultipleInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -16790,6 +16821,7 @@ namespace RepoDb
 
                     // T3
                     item3 = QueryMultipleInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -17404,7 +17436,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? DbFieldCache.Get(connection, tableName1, transaction, enableValidation: true).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -17421,7 +17453,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? DbFieldCache.Get(connection, tableName2, transaction, enableValidation: true).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -17438,7 +17470,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? DbFieldCache.Get(connection, tableName3, transaction, enableValidation: true).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -17455,7 +17487,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? DbFieldCache.Get(connection, tableName4, transaction, enableValidation: true).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -17507,6 +17539,7 @@ namespace RepoDb
 
                     // T1
                     item1 = QueryMultipleInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -17518,6 +17551,7 @@ namespace RepoDb
 
                     // T2
                     item2 = QueryMultipleInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -17529,6 +17563,7 @@ namespace RepoDb
 
                     // T3
                     item3 = QueryMultipleInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -17540,6 +17575,7 @@ namespace RepoDb
 
                     // T4
                     item4 = QueryMultipleInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -18257,7 +18293,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? DbFieldCache.Get(connection, tableName1, transaction, enableValidation: true).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -18274,7 +18310,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? DbFieldCache.Get(connection, tableName2, transaction, enableValidation: true).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -18291,7 +18327,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? DbFieldCache.Get(connection, tableName3, transaction, enableValidation: true).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -18308,7 +18344,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? DbFieldCache.Get(connection, tableName4, transaction, enableValidation: true).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -18325,7 +18361,7 @@ namespace RepoDb
                     tableName5,
                     connection,
                     transaction,
-                    fields5,
+                    fields5 ?? DbFieldCache.Get(connection, tableName5, transaction, enableValidation: true).GetAsFields(),
                     where5,
                     orderBy5,
                     top5,
@@ -18377,6 +18413,7 @@ namespace RepoDb
 
                     // T1
                     item1 = QueryMultipleInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -18388,6 +18425,7 @@ namespace RepoDb
 
                     // T2
                     item2 = QueryMultipleInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -18399,6 +18437,7 @@ namespace RepoDb
 
                     // T3
                     item3 = QueryMultipleInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -18410,6 +18449,7 @@ namespace RepoDb
 
                     // T4
                     item4 = QueryMultipleInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -18421,6 +18461,7 @@ namespace RepoDb
 
                     // T5
                     item5 = QueryMultipleInternal(connection,
+tableName: tableName5,
                         reader,
                         item5,
                         cacheKey5,
@@ -19241,7 +19282,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? DbFieldCache.Get(connection, tableName1, transaction, enableValidation: true).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -19258,7 +19299,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? DbFieldCache.Get(connection, tableName2, transaction, enableValidation: true).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -19275,7 +19316,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? DbFieldCache.Get(connection, tableName3, transaction, enableValidation: true).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -19292,7 +19333,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? DbFieldCache.Get(connection, tableName4, transaction, enableValidation: true).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -19309,7 +19350,7 @@ namespace RepoDb
                     tableName5,
                     connection,
                     transaction,
-                    fields5,
+                    fields5 ?? DbFieldCache.Get(connection, tableName5, transaction, enableValidation: true).GetAsFields(),
                     where5,
                     orderBy5,
                     top5,
@@ -19326,7 +19367,7 @@ namespace RepoDb
                     tableName6,
                     connection,
                     transaction,
-                    fields6,
+                    fields6 ?? DbFieldCache.Get(connection, tableName6, transaction, enableValidation: true).GetAsFields(),
                     where6,
                     orderBy6,
                     top6,
@@ -19378,6 +19419,7 @@ namespace RepoDb
 
                     // T1
                     item1 = QueryMultipleInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -19389,6 +19431,7 @@ namespace RepoDb
 
                     // T2
                     item2 = QueryMultipleInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -19400,6 +19443,7 @@ namespace RepoDb
 
                     // T3
                     item3 = QueryMultipleInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -19411,6 +19455,7 @@ namespace RepoDb
 
                     // T4
                     item4 = QueryMultipleInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -19422,6 +19467,7 @@ namespace RepoDb
 
                     // T5
                     item5 = QueryMultipleInternal(connection,
+tableName: tableName5,
                         reader,
                         item5,
                         cacheKey5,
@@ -19433,6 +19479,7 @@ namespace RepoDb
 
                     // T6
                     item6 = QueryMultipleInternal(connection,
+tableName: tableName6,
                         reader,
                         item6,
                         cacheKey6,
@@ -20356,7 +20403,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? DbFieldCache.Get(connection, tableName1, transaction, enableValidation: true).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -20373,7 +20420,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? DbFieldCache.Get(connection, tableName2, transaction, enableValidation: true).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -20390,7 +20437,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? DbFieldCache.Get(connection, tableName3, transaction, enableValidation: true).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -20407,7 +20454,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? DbFieldCache.Get(connection, tableName4, transaction, enableValidation: true).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -20424,7 +20471,7 @@ namespace RepoDb
                     tableName5,
                     connection,
                     transaction,
-                    fields5,
+                    fields5 ?? DbFieldCache.Get(connection, tableName5, transaction, enableValidation: true).GetAsFields(),
                     where5,
                     orderBy5,
                     top5,
@@ -20441,7 +20488,7 @@ namespace RepoDb
                     tableName6,
                     connection,
                     transaction,
-                    fields6,
+                    fields6 ?? DbFieldCache.Get(connection, tableName6, transaction, enableValidation: true).GetAsFields(),
                     where6,
                     orderBy6,
                     top6,
@@ -20458,7 +20505,7 @@ namespace RepoDb
                     tableName7,
                     connection,
                     transaction,
-                    fields7,
+                    fields7 ?? DbFieldCache.Get(connection, tableName7, transaction, enableValidation: true).GetAsFields(),
                     where7,
                     orderBy7,
                     top7,
@@ -20510,6 +20557,7 @@ namespace RepoDb
 
                     // T1
                     item1 = QueryMultipleInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -20521,6 +20569,7 @@ namespace RepoDb
 
                     // T2
                     item2 = QueryMultipleInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -20532,6 +20581,7 @@ namespace RepoDb
 
                     // T3
                     item3 = QueryMultipleInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -20543,6 +20593,7 @@ namespace RepoDb
 
                     // T4
                     item4 = QueryMultipleInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -20554,6 +20605,7 @@ namespace RepoDb
 
                     // T5
                     item5 = QueryMultipleInternal(connection,
+tableName: tableName5,
                         reader,
                         item5,
                         cacheKey5,
@@ -20565,6 +20617,7 @@ namespace RepoDb
 
                     // T6
                     item6 = QueryMultipleInternal(connection,
+tableName: tableName6,
                         reader,
                         item6,
                         cacheKey6,
@@ -20576,6 +20629,7 @@ namespace RepoDb
 
                     // T7
                     item7 = QueryMultipleInternal(connection,
+tableName: tableName7,
                         reader,
                         item7,
                         cacheKey7,
@@ -21176,6 +21230,7 @@ namespace RepoDb
 
                         // T1
                         item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -21184,10 +21239,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: false,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T2
                         item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -21196,7 +21252,7 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // Result
                         result = Tuple.Create(item1, item2);
@@ -21996,6 +22052,7 @@ namespace RepoDb
 
                         // T1
                         item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -22004,10 +22061,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: false,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T2
                         item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -22016,10 +22074,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T3
                         item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -22028,7 +22087,7 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // Result
                         result = Tuple.Create(item1, item2, item3);
@@ -23014,6 +23073,7 @@ namespace RepoDb
 
                         // T1
                         item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -23022,10 +23082,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: false,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T2
                         item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -23034,10 +23095,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T3
                         item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -23046,10 +23108,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T4
                         item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -23058,7 +23121,7 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // Result
                         result = Tuple.Create(item1, item2, item3, item4);
@@ -23905,15 +23968,15 @@ namespace RepoDb
         {
             return QueryMultipleAsyncInternal<T1, T2, T3, T4, T5>(connection: connection,
                 tableName1: tableName1,
-                where1: ToQueryGroup(where1),
+                where1: where1,
                 tableName2: tableName2,
-                where2: ToQueryGroup(where2),
+                where2: where2,
                 tableName3: tableName3,
-                where3: ToQueryGroup(where3),
+                where3: where3,
                 tableName4: tableName4,
-                where4: ToQueryGroup(where4),
+                where4: where4,
                 tableName5: tableName5,
-                where5: ToQueryGroup(where5),
+                where5: where5,
                 fields1: fields1,
                 orderBy1: orderBy1,
                 top1: top1,
@@ -24224,6 +24287,7 @@ namespace RepoDb
 
                         // T1
                         item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -24232,10 +24296,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: false,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T2
                         item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -24244,10 +24309,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T3
                         item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -24256,10 +24322,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T4
                         item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -24268,10 +24335,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T5
                         item5 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName5,
                             reader,
                             item5,
                             cacheKey5,
@@ -24280,7 +24348,7 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // Result
                         result = Tuple.Create(item1, item2, item3, item4, item5);
@@ -25626,6 +25694,7 @@ namespace RepoDb
 
                         // T1
                         item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -25634,10 +25703,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: false,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T2
                         item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -25646,10 +25716,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T3
                         item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -25658,10 +25729,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T4
                         item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -25670,10 +25742,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T5
                         item5 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName5,
                             reader,
                             item5,
                             cacheKey5,
@@ -25682,10 +25755,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T6
                         item6 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName6,
                             reader,
                             item6,
                             cacheKey6,
@@ -25694,7 +25768,7 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // Result
                         result = Tuple.Create(item1, item2, item3, item4, item5, item6);
@@ -27220,6 +27294,7 @@ namespace RepoDb
 
                         // T1
                         item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                             reader,
                             item1,
                             cacheKey1,
@@ -27228,10 +27303,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: false,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T2
                         item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                             reader,
                             item2,
                             cacheKey2,
@@ -27240,10 +27316,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T3
                         item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                             reader,
                             item3,
                             cacheKey3,
@@ -27252,10 +27329,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T4
                         item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                             reader,
                             item4,
                             cacheKey4,
@@ -27264,10 +27342,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T5
                         item5 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName5,
                             reader,
                             item5,
                             cacheKey5,
@@ -27276,10 +27355,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T6
                         item6 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName6,
                             reader,
                             item6,
                             cacheKey6,
@@ -27288,10 +27368,11 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // T7
                         item7 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName7,
                             reader,
                             item7,
                             cacheKey7,
@@ -27300,7 +27381,7 @@ namespace RepoDb
                             transaction,
                             cache,
                             forwardToNextResult: true,
-                            cancellationToken).ConfigureAwait(false);
+                            cancellationToken: cancellationToken).ConfigureAwait(false);
 
                         // Result
                         result = Tuple.Create(item1, item2, item3, item4, item5, item6, item7);
@@ -27907,7 +27988,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? (await DbFieldCache.GetAsync(connection, tableName1, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -27924,7 +28005,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? (await DbFieldCache.GetAsync(connection, tableName2, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -27978,6 +28059,7 @@ namespace RepoDb
 
                     // T1
                     item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -27986,10 +28068,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: false,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T2
                     item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -27998,7 +28081,7 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // Result
                     result = Tuple.Create(item1, item2);
@@ -28515,7 +28598,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? (await DbFieldCache.GetAsync(connection, tableName1, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -28532,7 +28615,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? (await DbFieldCache.GetAsync(connection, tableName2, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -28549,7 +28632,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? (await DbFieldCache.GetAsync(connection, tableName3, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -28603,6 +28686,7 @@ namespace RepoDb
 
                     // T1
                     item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -28611,10 +28695,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: false,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T2
                     item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -28623,10 +28708,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T3
                     item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -28635,7 +28721,7 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // Result
                     result = Tuple.Create(item1, item2, item3);
@@ -29261,7 +29347,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? (await DbFieldCache.GetAsync(connection, tableName1, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -29278,7 +29364,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? (await DbFieldCache.GetAsync(connection, tableName2, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -29295,7 +29381,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? (await DbFieldCache.GetAsync(connection, tableName3, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -29312,7 +29398,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? (await DbFieldCache.GetAsync(connection, tableName4, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -29366,6 +29452,7 @@ namespace RepoDb
 
                     // T1
                     item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -29374,10 +29461,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: false,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T2
                     item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -29386,10 +29474,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T3
                     item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -29398,10 +29487,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T4
                     item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -29410,7 +29500,7 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // Result
                     result = Tuple.Create(item1, item2, item3, item4);
@@ -29955,15 +30045,15 @@ namespace RepoDb
         {
             return QueryMultipleAsyncInternal(connection: connection,
                 tableName1: tableName1,
-                where1: ToQueryGroup(where1),
+                where1: where1,
                 tableName2: tableName2,
-                where2: ToQueryGroup(where2),
+                where2: where2,
                 tableName3: tableName3,
-                where3: ToQueryGroup(where3),
+                where3: where3,
                 tableName4: tableName4,
-                where4: ToQueryGroup(where4),
+                where4: where4,
                 tableName5: tableName5,
-                where5: ToQueryGroup(where5),
+                where5: where5,
                 fields1: fields1,
                 orderBy1: orderBy1,
                 top1: top1,
@@ -30140,7 +30230,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? (await DbFieldCache.GetAsync(connection, tableName1, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -30157,7 +30247,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? (await DbFieldCache.GetAsync(connection, tableName2, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -30174,7 +30264,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? (await DbFieldCache.GetAsync(connection, tableName3, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -30191,7 +30281,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? (await DbFieldCache.GetAsync(connection, tableName4, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -30208,7 +30298,7 @@ namespace RepoDb
                     tableName5,
                     connection,
                     transaction,
-                    fields5,
+                    fields5 ?? (await DbFieldCache.GetAsync(connection, tableName5, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where5,
                     orderBy5,
                     top5,
@@ -30262,6 +30352,7 @@ namespace RepoDb
 
                     // T1
                     item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -30270,10 +30361,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: false,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T2
                     item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -30282,10 +30374,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T3
                     item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -30294,10 +30387,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T4
                     item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -30306,10 +30400,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T5
                     item5 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName5,
                         reader,
                         item5,
                         cacheKey5,
@@ -30318,7 +30413,7 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // Result
                     result = Tuple.Create(item1, item2, item3, item4, item5);
@@ -31152,7 +31247,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? (await DbFieldCache.GetAsync(connection, tableName1, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -31169,7 +31264,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? (await DbFieldCache.GetAsync(connection, tableName2, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -31186,7 +31281,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? (await DbFieldCache.GetAsync(connection, tableName3, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -31203,7 +31298,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? (await DbFieldCache.GetAsync(connection, tableName4, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -31220,7 +31315,7 @@ namespace RepoDb
                     tableName5,
                     connection,
                     transaction,
-                    fields5,
+                    fields5 ?? (await DbFieldCache.GetAsync(connection, tableName5, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where5,
                     orderBy5,
                     top5,
@@ -31237,7 +31332,7 @@ namespace RepoDb
                     tableName6,
                     connection,
                     transaction,
-                    fields6,
+                    fields6 ?? (await DbFieldCache.GetAsync(connection, tableName6, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where6,
                     orderBy6,
                     top6,
@@ -31291,6 +31386,7 @@ namespace RepoDb
 
                     // T1
                     item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -31299,10 +31395,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: false,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T2
                     item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -31311,10 +31408,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T3
                     item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -31323,10 +31421,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T4
                     item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -31335,10 +31434,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T5
                     item5 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName5,
                         reader,
                         item5,
                         cacheKey5,
@@ -31347,10 +31447,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T6
                     item6 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName6,
                         reader,
                         item6,
                         cacheKey6,
@@ -31359,7 +31460,7 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // Result
                     result = Tuple.Create(item1, item2, item3, item4, item5, item6);
@@ -32297,7 +32398,7 @@ namespace RepoDb
                     tableName1,
                     connection,
                     transaction,
-                    fields1,
+                    fields1 ?? (await DbFieldCache.GetAsync(connection, tableName1, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where1,
                     orderBy1,
                     top1,
@@ -32314,7 +32415,7 @@ namespace RepoDb
                     tableName2,
                     connection,
                     transaction,
-                    fields2,
+                    fields2 ?? (await DbFieldCache.GetAsync(connection, tableName2, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where2,
                     orderBy2,
                     top2,
@@ -32331,7 +32432,7 @@ namespace RepoDb
                     tableName3,
                     connection,
                     transaction,
-                    fields3,
+                    fields3 ?? (await DbFieldCache.GetAsync(connection, tableName3, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where3,
                     orderBy3,
                     top3,
@@ -32348,7 +32449,7 @@ namespace RepoDb
                     tableName4,
                     connection,
                     transaction,
-                    fields4,
+                    fields4 ?? (await DbFieldCache.GetAsync(connection, tableName4, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where4,
                     orderBy4,
                     top4,
@@ -32365,7 +32466,7 @@ namespace RepoDb
                     tableName5,
                     connection,
                     transaction,
-                    fields5,
+                    fields5 ?? (await DbFieldCache.GetAsync(connection, tableName5, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where5,
                     orderBy5,
                     top5,
@@ -32382,7 +32483,7 @@ namespace RepoDb
                     tableName6,
                     connection,
                     transaction,
-                    fields6,
+                    fields6 ?? (await DbFieldCache.GetAsync(connection, tableName6, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where6,
                     orderBy6,
                     top6,
@@ -32399,7 +32500,7 @@ namespace RepoDb
                     tableName7,
                     connection,
                     transaction,
-                    fields7,
+                    fields7 ?? (await DbFieldCache.GetAsync(connection, tableName7, transaction, enableValidation: true, cancellationToken).ConfigureAwait(false)).GetAsFields(),
                     where7,
                     orderBy7,
                     top7,
@@ -32453,6 +32554,7 @@ namespace RepoDb
 
                     // T1
                     item1 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName1,
                         reader,
                         item1,
                         cacheKey1,
@@ -32461,10 +32563,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: false,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T2
                     item2 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName2,
                         reader,
                         item2,
                         cacheKey2,
@@ -32473,10 +32576,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T3
                     item3 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName3,
                         reader,
                         item3,
                         cacheKey3,
@@ -32485,10 +32589,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T4
                     item4 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName4,
                         reader,
                         item4,
                         cacheKey4,
@@ -32497,10 +32602,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T5
                     item5 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName5,
                         reader,
                         item5,
                         cacheKey5,
@@ -32509,10 +32615,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T6
                     item6 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName6,
                         reader,
                         item6,
                         cacheKey6,
@@ -32521,10 +32628,11 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // T7
                     item7 = await QueryMultipleAsyncInternal(connection,
+tableName: tableName7,
                         reader,
                         item7,
                         cacheKey7,
@@ -32533,7 +32641,7 @@ namespace RepoDb
                         transaction,
                         cache,
                         forwardToNextResult: true,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                     // Result
                     result = Tuple.Create(item1, item2, item3, item4, item5, item6, item7);
@@ -32628,6 +32736,7 @@ namespace RepoDb
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="connection"></param>
+        /// <param name="tableName"></param>
         /// <param name="reader"></param>
         /// <param name="items"></param>
         /// <param name="cacheKey"></param>
@@ -32638,6 +32747,7 @@ namespace RepoDb
         /// <param name="forwardToNextResult"></param>
         /// <returns></returns>
         private static IEnumerable<T> QueryMultipleInternal<[DynamicallyAccessedMembers(Trimming.Entity)] T>(IDbConnection connection,
+            string tableName,
             DbDataReader reader,
             IEnumerable<T> items,
             string cacheKey = null,
@@ -32654,8 +32764,10 @@ namespace RepoDb
 
             if (items == null)
             {
-                var dbFields = DbFieldCache.Get(connection, ClassMappedNameCache.Get<T>(), transaction, enableValidation: true);
-                items = DataReader.ToEnumerable<T>(reader, dbFields, dbSetting).AsList();
+                var dbFields = DbFieldCache.Get(connection, tableName ?? ClassMappedNameCache.Get<T>(), transaction, enableValidation: true);
+                items = typeof(T) == typeof(object) && reader.FieldCount != 1
+                    ? (IEnumerable<T>)(object)Enumerable.ToList<object>(DataReader.ToEnumerable(reader, dbFields, dbSetting))
+                    : DataReader.ToEnumerable<T>(reader, dbFields, dbSetting).AsList();
             }
 
             if (cache != null && string.IsNullOrEmpty(cacheKey))
@@ -32733,6 +32845,7 @@ namespace RepoDb
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="connection"></param>
+        /// <param name="tableName"></param>
         /// <param name="reader"></param>
         /// <param name="items"></param>
         /// <param name="cacheKey"></param>
@@ -32744,6 +32857,7 @@ namespace RepoDb
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
         private static async Task<IEnumerable<T>> QueryMultipleAsyncInternal<[DynamicallyAccessedMembers(Trimming.Entity)] T>(IDbConnection connection,
+            string tableName,
             DbDataReader reader,
             IEnumerable<T> items,
             string cacheKey = null,
@@ -32761,8 +32875,16 @@ namespace RepoDb
 
             if (items == null)
             {
-                var dbFields = await DbFieldCache.GetAsync(connection, ClassMappedNameCache.Get<T>(), transaction, enableValidation: true, cancellationToken).ConfigureAwait(false);
-                items = await DataReader.ToEnumerableAsync<T>(reader, dbFields, dbSetting, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+                var dbFields = await DbFieldCache.GetAsync(connection, tableName ?? ClassMappedNameCache.Get<T>(), transaction, enableValidation: true, cancellationToken).ConfigureAwait(false);
+                if (typeof(T) == typeof(object) && reader.FieldCount != 1)
+                {
+                    IAsyncEnumerable<object> dynamicItems = DataReader.ToEnumerableAsync(reader, dbFields, dbSetting, cancellationToken);
+                    items = (IEnumerable<T>)(object)await dynamicItems.ToListAsync(cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    items = await DataReader.ToEnumerableAsync<T>(reader, dbFields, dbSetting, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+                }
             }
 
             if (cache != null && string.IsNullOrEmpty(cacheKey))
@@ -32834,6 +32956,7 @@ namespace RepoDb
                     }
 
                     result = QueryMultipleInternal<T>(connection,
+                        tableName: null,
                         reader,
                         items: null,
                         cacheKey,
@@ -32928,6 +33051,7 @@ namespace RepoDb
                     }
 
                     result = await QueryMultipleAsyncInternal<T>(connection,
+                        tableName: null,
                         reader,
                         items: null,
                         cacheKey,
