@@ -554,6 +554,24 @@ namespace RepoDb.AuroraDb.PostgreSql.UnitTests
             Assert.AreEqual(expected, query, StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// The statement of one row that is qualified by its identity column ('Id').
+        /// </summary>
+        private static string CreateExpectedIdentityQualifiedMerge(string suffix,
+            string orderColumnIndex)
+        {
+            var order = orderColumnIndex == null ? string.Empty : $", @__RepoDb_OrderColumn_{orderColumnIndex} AS \"OrderColumn\"";
+            var columns = orderColumnIndex == null ? "\"Result\"" : "\"Result\", \"OrderColumn\"";
+            var returning = $"RETURNING CAST(\"Id\" AS INT4) AS \"Result\"{order}";
+
+            return "WITH G AS (INSERT INTO \"Table\" ( \"Name\", \"Address\" ) " +
+                $"SELECT @Name{suffix}, @Address{suffix} WHERE NULLIF(@Id{suffix}, 0) IS NULL {returning}), " +
+                "U AS (INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE " +
+                $"SELECT @Id{suffix}, @Name{suffix}, @Address{suffix} WHERE NULLIF(@Id{suffix}, 0) IS NOT NULL " +
+                $"ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name{suffix}, \"Address\" = @Address{suffix} {returning}) " +
+                $"SELECT {columns} FROM G UNION ALL SELECT {columns} FROM U ;";
+        }
+
         [TestMethod]
         public void ThrowExceptionOnAuroraDbStatementBuilderCreateMinAllIfThereAreHints()
         {
@@ -623,7 +641,7 @@ namespace RepoDb.AuroraDb.PostgreSql.UnitTests
                 null,
                 new DbField("Id", true, false, false, typeof(int), null, null, null, null),
                 new DbField("Id", false, true, false, typeof(int), null, null, null, null));
-            var expected = "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id, @Name, @Address ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name, \"Address\" = @Address RETURNING CAST(\"Id\" AS INT4) AS \"Result\" ;";
+            var expected = CreateExpectedIdentityQualifiedMerge(string.Empty, null);
 
             // Assert
             Assert.AreEqual(expected, query, StringComparer.Ordinal);
@@ -734,9 +752,10 @@ namespace RepoDb.AuroraDb.PostgreSql.UnitTests
                 3,
                 new DbField("Id", true, false, false, typeof(int), null, null, null, null),
                 new DbField("Id", false, true, false, typeof(int), null, null, null, null));
-            var expected = "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id, @Name, @Address ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name, \"Address\" = @Address RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_0 AS \"OrderColumn\" ; " +
-                "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id_1, @Name_1, @Address_1 ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name_1, \"Address\" = @Address_1 RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_1 AS \"OrderColumn\" ; " +
-                "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id_2, @Name_2, @Address_2 ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name_2, \"Address\" = @Address_2 RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_2 AS \"OrderColumn\" ;";
+            var expected = string.Join(" ",
+                CreateExpectedIdentityQualifiedMerge(string.Empty, "0"),
+                CreateExpectedIdentityQualifiedMerge("_1", "1"),
+                CreateExpectedIdentityQualifiedMerge("_2", "2"));
 
             // Assert
             Assert.AreEqual(expected, query, StringComparer.Ordinal);

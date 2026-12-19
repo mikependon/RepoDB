@@ -412,65 +412,34 @@ namespace RepoDb.StatementBuilders
                 .Where(field => qualifiers.Any(qf => string.Equals(qf.Name, field.Name, StringComparison.OrdinalIgnoreCase)) != true &&
                     !string.Equals(field.Name, identityField?.Name, StringComparison.OrdinalIgnoreCase));
 
-            // Initialize the builder
-            var builder = new QueryBuilder();
-
-            // Build the query. Oracle requires "MERGE INTO" (not just "MERGE") and requires the
-            // USING source subquery to have a FROM clause even when only selecting bind
-            // variables/constants (hence "FROM DUAL"). NOTE: unlike a SELECT's column aliases,
-            // Oracle's MERGE syntax does NOT accept the "AS" keyword before a table/subquery
-            // alias - "MERGE INTO t AS T" is illegal and fails to parse (every alias in Oracle's
-            // own MERGE examples is bare, e.g. "MERGE INTO bonuses D USING (...) S ON (...)").
-            // Using ".As(...)" here previously produced "AS T"/"AS S", which Oracle's parser
-            // rejected with a confusing "ORA-38107: Invalid syntax with MERGE without USING
-            // clause" pointing at the start of the statement - it aborts as soon as it hits the
-            // unexpected "AS" token, before it ever reaches the (perfectly valid) USING clause.
-            builder.Clear()
-                .Merge()
-                .Into()
-                .TableNameFrom(tableName, DbSetting)
-                .WriteText("T")
-                .Using()
-                .OpenParen()
-                .Select()
-                .ParametersAsFieldsFrom(fields, 0, DbSetting)
-                .From()
-                .WriteText("DUAL")
-                .CloseParen()
-                .WriteText("S")
-                .On()
-                .OpenParen()
-                .WriteText(qualifiers
-                    .Select(field => field.AsJoinQualifier("S", "T", true, DbSetting))
-                    .Join(" AND "))
-                .CloseParen()
-                .When()
-                .Matched()
-                .Then()
-                .Update()
-                .Set()
-                .FieldsAndAliasFieldsFrom(updateableFields, "T", "S", DbSetting)
-                .When()
-                .Not()
-                .Matched()
-                .Then()
-                .Insert()
-                .OpenParen()
-                .FieldsFrom(insertableFields, DbSetting)
-                .CloseParen()
-                .Values()
-                .OpenParen()
-                .AsAliasFieldsFrom(insertableFields, "S", DbSetting)
-                .CloseParen();
-
             // Variables needed
             var keyColumn = GetReturnKeyColumnAsDbField(primaryField, identityField);
+            var statement = BuildMergeStatement(tableName, fields, qualifiers, insertableFields, updateableFields);
+
+            // A new row that carries an identity value (neither NULL nor 0) is inserted with that value if the identity
+            // column is a qualifier. Every other row uses the plain statement, which lets the database generate the value.
+            // Matched rows must use it too, as a 'GENERATED ALWAYS' column rejects the other statement (ORA-32795) even
+            // if it only ends up updating.
+            var identityQualifier = identityField == null ? null : qualifiers.FirstOrDefault(field =>
+                string.Equals(field.Name, identityField.Name, StringComparison.OrdinalIgnoreCase));
+            string identityCheck = null;
+            string identityStatement = null;
+
+            if (identityQualifier != null)
+            {
+                identityCheck = string.Concat(
+                    "l_repodb_count := 1; IF NULLIF(", identityField.Name.AsParameter(0, DbSetting), ", 0) IS NOT NULL THEN ",
+                    BuildRowCountStatement(tableName, qualifiers), "; END IF; ");
+                identityStatement = BuildMergeStatement(tableName, fields, qualifiers, fields, updateableFields);
+            }
 
             if (keyColumn == null)
             {
                 // Deliberately no ".End()" - see the comment in CreateExists/TrimTrailingSemicolon
                 // for why a trailing " ;" breaks Oracle regardless of statement type.
-                return builder.GetString();
+                return identityStatement == null ? statement :
+                    string.Concat("DECLARE l_repodb_count NUMBER; BEGIN ", identityCheck, "IF l_repodb_count = 0 THEN ",
+                        identityStatement, "; ELSE ", statement, "; END IF; END;");
             }
 
             // Return the query, wrapped so the generated/matched key can flow back through the
@@ -483,7 +452,7 @@ namespace RepoDb.StatementBuilders
             // version, either omit the primary/identity field from the qualifiers so no RETURNING
             // is requested (see the keyColumn == null branch above), or avoid Merge for
             // identity-generating tables and use Insert instead.
-            return WrapWithReturningResult(builder.GetString(), tableName, keyColumn);
+            return WrapWithReturningResult(statement, tableName, keyColumn, identityCheck, identityStatement);
         }
 
         #endregion
@@ -823,6 +792,96 @@ namespace RepoDb.StatementBuilders
             sql?.TrimEnd().TrimEnd(';').TrimEnd();
 
         /// <summary>
+        /// Composes the MERGE statement of a single row, without the trailing semicolon.
+        /// </summary>
+        private string BuildMergeStatement(string tableName,
+            IEnumerable<Field> fields,
+            IEnumerable<Field> qualifiers,
+            IEnumerable<Field> insertableFields,
+            IEnumerable<Field> updateableFields)
+        {
+            // Initialize the builder
+            var builder = new QueryBuilder();
+
+            // Build the query. Oracle requires "MERGE INTO" (not just "MERGE") and requires the
+            // USING source subquery to have a FROM clause even when only selecting bind
+            // variables/constants (hence "FROM DUAL"). NOTE: unlike a SELECT's column aliases,
+            // Oracle's MERGE syntax does NOT accept the "AS" keyword before a table/subquery
+            // alias - "MERGE INTO t AS T" is illegal and fails to parse (every alias in Oracle's
+            // own MERGE examples is bare, e.g. "MERGE INTO bonuses D USING (...) S ON (...)").
+            // Using ".As(...)" here previously produced "AS T"/"AS S", which Oracle's parser
+            // rejected with a confusing "ORA-38107: Invalid syntax with MERGE without USING
+            // clause" pointing at the start of the statement - it aborts as soon as it hits the
+            // unexpected "AS" token, before it ever reaches the (perfectly valid) USING clause.
+            builder.Clear()
+                .Merge()
+                .Into()
+                .TableNameFrom(tableName, DbSetting)
+                .WriteText("T")
+                .Using()
+                .OpenParen()
+                .Select()
+                .ParametersAsFieldsFrom(fields, 0, DbSetting)
+                .From()
+                .WriteText("DUAL")
+                .CloseParen()
+                .WriteText("S")
+                .On()
+                .OpenParen()
+                .WriteText(qualifiers
+                    .Select(field => field.AsJoinQualifier("S", "T", true, DbSetting))
+                    .Join(" AND "))
+                .CloseParen()
+                .When()
+                .Matched()
+                .Then()
+                .Update()
+                .Set()
+                .FieldsAndAliasFieldsFrom(updateableFields, "T", "S", DbSetting)
+                .When()
+                .Not()
+                .Matched()
+                .Then()
+                .Insert()
+                .OpenParen()
+                .FieldsFrom(insertableFields, DbSetting)
+                .CloseParen()
+                .Values()
+                .OpenParen()
+                .AsAliasFieldsFrom(insertableFields, "S", DbSetting)
+                .CloseParen();
+
+            return builder.GetString();
+        }
+
+        /// <summary>
+        /// Composes the statement that counts the rows matched by the qualifiers into the 'l_repodb_count' variable.
+        /// </summary>
+        private string BuildRowCountStatement(string tableName,
+            IEnumerable<Field> qualifiers) =>
+            new QueryBuilder()
+                .Clear()
+                .Select()
+                .WriteText("COUNT(1) INTO l_repodb_count")
+                .From()
+                .OpenParen()
+                .Select()
+                .ParametersAsFieldsFrom(qualifiers, 0, DbSetting)
+                .From()
+                .WriteText("DUAL")
+                .CloseParen()
+                .WriteText("S INNER JOIN")
+                .TableNameFrom(tableName, DbSetting)
+                .WriteText("T")
+                .On()
+                .OpenParen()
+                .WriteText(qualifiers
+                    .Select(field => field.AsJoinQualifier("S", "T", true, DbSetting))
+                    .Join(" AND "))
+                .CloseParen()
+                .GetString();
+
+        /// <summary>
         /// Wraps a single DML statement (INSERT or MERGE, without its trailing semicolon) so that
         /// the value of <paramref name="keyColumn"/> - captured via Oracle's native
         /// "RETURNING ... INTO ..." clause - flows back to the caller as an Oracle 12c+ implicit
@@ -837,11 +896,14 @@ namespace RepoDb.StatementBuilders
         /// </summary>
         private string WrapWithReturningResult(string dmlStatementWithoutTrailingSemicolon,
             string tableName,
-            DbField keyColumn)
+            DbField keyColumn,
+            string identityCheck = null,
+            string identityStatement = null)
         {
             var quotedTable = tableName.AsQuoted(true, DbSetting);
             var quotedKeyColumn = keyColumn.Name.AsQuoted(DbSetting);
             var resultAlias = "Result".AsQuoted(DbSetting);
+            var returning = string.Concat(" RETURNING ", quotedKeyColumn, " INTO l_repodb_result; ");
 
             // NOTE: DBMS_SQL.RETURN_RESULT takes a SYS_REFCURSOR argument. A `CURSOR(SELECT ...)`
             // expression is a SQL-only construct (e.g. valid inside a SELECT's column list or as a
@@ -852,8 +914,11 @@ namespace RepoDb.StatementBuilders
             return string.Concat(
                 "DECLARE l_repodb_result ", quotedTable, ".", quotedKeyColumn, "%TYPE; ",
                 "l_repodb_cursor SYS_REFCURSOR; ",
+                identityStatement == null ? null : "l_repodb_count NUMBER; ",
                 "BEGIN ",
-                dmlStatementWithoutTrailingSemicolon, " RETURNING ", quotedKeyColumn, " INTO l_repodb_result; ",
+                identityStatement == null ? dmlStatementWithoutTrailingSemicolon + returning :
+                    string.Concat(identityCheck, "IF l_repodb_count = 0 THEN ", identityStatement, returning,
+                        "ELSE ", dmlStatementWithoutTrailingSemicolon, returning, "END IF; "),
                 "OPEN l_repodb_cursor FOR SELECT l_repodb_result AS ", resultAlias, " FROM DUAL; ",
                 "DBMS_SQL.RETURN_RESULT(l_repodb_cursor); ",
                 "END;");

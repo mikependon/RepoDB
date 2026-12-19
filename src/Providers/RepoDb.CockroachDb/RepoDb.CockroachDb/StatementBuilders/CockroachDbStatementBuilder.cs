@@ -435,12 +435,13 @@ namespace RepoDb.StatementBuilders
             builder
                 .Values()
                 .OpenParen()
-                .ParametersFrom(fields, 0, DbSetting)
+                .WriteText(GetValuesForMerge(tableName, fields, qualifiers, identityField, 0))
                 .CloseParen()
                 .OnConflict(qualifiers, DbSetting)
                 .DoUpdate()
                 .Set()
-                .FieldsAndParametersFrom(updatableFields, 0, DbSetting);
+                .FieldsAndParametersFrom(updatableFields, 0, DbSetting)
+                .WriteText(GetIdentityCollisionGuard(tableName, qualifiers, identityField, 0));
 
             // Variables needed
             var keyColumn = GetReturnKeyColumnAsDbField(primaryField, identityField);
@@ -467,6 +468,53 @@ namespace RepoDb.StatementBuilders
             // Return the query
             return builder.GetString();
         }
+
+        /// <summary>
+        /// Gets a value that indicates whether the identity field is one of the qualifiers.
+        /// </summary>
+        private static bool IsIdentityQualified(IEnumerable<Field> qualifiers,
+            DbField identityField) =>
+            identityField != null &&
+            qualifiers.Any(qf => string.Equals(qf.Name, identityField.Name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// Composes the values of the row to be merged. If the identity column is a qualifier, a NULL or 0 identity value is
+        /// replaced by the next value of the sequence of the column, so the database generates it.
+        /// </summary>
+        /// <remarks>CockroachDB does not allow a statement to write a table twice with 'ON CONFLICT', hence a single one is used.</remarks>
+        private string GetValuesForMerge(string tableName,
+            IEnumerable<Field> fields,
+            IEnumerable<Field> qualifiers,
+            DbField identityField,
+            int index)
+        {
+            var isIdentityQualified = IsIdentityQualified(qualifiers, identityField);
+            var table = new QueryBuilder().Clear().TableNameFrom(tableName, DbSetting).GetString().Trim().Replace("'", "''");
+
+            return fields
+                .Select(field =>
+                {
+                    var parameter = field.Name.AsParameter(index, DbSetting);
+                    return isIdentityQualified && string.Equals(field.Name, identityField.Name, StringComparison.OrdinalIgnoreCase) ?
+                        string.Concat("COALESCE(NULLIF(", parameter, ", 0), nextval(pg_get_serial_sequence('", table, "', '",
+                            identityField.Name.AsUnquoted(true, DbSetting).Replace("'", "''"), "')))") :
+                        parameter;
+                })
+                .Join(", ");
+        }
+
+        /// <summary>
+        /// Composes the condition of the update that fails the statement if a generated identity value is already used by
+        /// another row (i.e. one that was inserted with an explicit value), instead of overwriting that row.
+        /// </summary>
+        private string GetIdentityCollisionGuard(string tableName,
+            IEnumerable<Field> qualifiers,
+            DbField identityField,
+            int index) =>
+            !IsIdentityQualified(qualifiers, identityField) ? string.Empty :
+                string.Concat("WHERE CASE WHEN NULLIF(", identityField.Name.AsParameter(index, DbSetting), ", 0) IS NULL THEN CAST(CAST(",
+                    DataEntityExtension.GetTableName(tableName, DbSetting).AsQuoted(true, DbSetting), ".",
+                    identityField.Name.AsQuoted(DbSetting), " AS STRING) || ' is a generated identity that is already in use' AS BOOL) ELSE TRUE END");
 
         #endregion
 
@@ -568,12 +616,13 @@ namespace RepoDb.StatementBuilders
                 builder
                     .Values()
                     .OpenParen()
-                    .ParametersFrom(fields, index, DbSetting)
+                    .WriteText(GetValuesForMerge(tableName, fields, qualifiers, identityField, index))
                     .CloseParen()
                     .OnConflict(qualifiers, DbSetting)
                     .DoUpdate()
                     .Set()
-                    .FieldsAndParametersFrom(updatableFields, index, DbSetting);
+                    .FieldsAndParametersFrom(updatableFields, index, DbSetting)
+                    .WriteText(GetIdentityCollisionGuard(tableName, qualifiers, identityField, index));
 
                 // Get the string
                 var sql = string.Concat("RETURNING ", returnValue, " AS ", "Result".AsQuoted(DbSetting), ", ",

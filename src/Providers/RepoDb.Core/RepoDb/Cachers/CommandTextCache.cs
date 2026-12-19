@@ -1380,7 +1380,11 @@ namespace RepoDb
                     precision: null,
                     scale: null,
                     databaseType: dbFields?.GetByName(identityField.Name)?.DatabaseType,
-                    hasDefaultValue: false);
+                    hasDefaultValue: false)
+                {
+                    IsGeneratedAlways = dbFields?.GetByName(identityField.Name)?.IsGeneratedAlways == true,
+                    IdentityExpression = dbFields?.GetByName(identityField.Name)?.IdentityExpression
+                };
             }
 
             return null;

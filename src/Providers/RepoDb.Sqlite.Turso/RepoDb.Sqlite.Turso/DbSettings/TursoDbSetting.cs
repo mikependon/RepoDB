@@ -38,6 +38,7 @@ namespace RepoDb.DbSettings
             IsPreparable = true;
             IsSchemaSupported = false;
             IsTransactionSupported = true;
+            IsExplicitIdentitySupported = true;
             IsUseUpsert = true;
             RequiresDbTypeBeforeValue = false;
             SkipsUnreferencedParameters = false;

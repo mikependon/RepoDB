@@ -74,6 +74,18 @@ namespace RepoDb
         #region Properties
 
         /// <summary>
+        /// Gets a value that indicates whether the column is an identity that rejects an explicit value ('GENERATED ALWAYS').
+        /// It is only set by the providers that need it to compose their statements.
+        /// </summary>
+        internal bool IsGeneratedAlways { get; set; }
+
+        /// <summary>
+        /// Gets the expression that generates the value of an identity column (i.e. 'nextval(...)'). It is only set by the
+        /// providers that need it to compose their statements.
+        /// </summary>
+        internal string IdentityExpression { get; set; }
+
+        /// <summary>
         /// Gets the quoted name of the database field.
         /// </summary>
         public string Name { get; }

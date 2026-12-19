@@ -1660,23 +1660,7 @@ namespace RepoDb.Db2.UnitTests
                 qualifiers: qualifiers,
                 primaryField: null,
                 identityField: identityField);
-            // identityField is non-null here, so the fallback for "qualifier lookup found nothing"
-            // (i.e. this MERGE call just inserted a new row) is a re-read of MAX(<key>) off the
-            // table itself, not IDENTITY_VAL_LOCAL() - confirmed live that IDENTITY_VAL_LOCAL()
-            // comes back NULL here, since Db2's autocommit fires per-statement (even within one
-            // multi-statement command text/round trip), clearing the identity register before this
-            // trailing SELECT runs. See WrapMergeWithReturningResult's remarks for the full story.
-            var expected = $"" +
-                $"MERGE INTO \"Table\" T " +
-                $"USING ( SELECT :Field1 AS \"Field1\", :Field2 AS \"Field2\", :Field3 AS \"Field3\" FROM SYSIBM.SYSDUMMY1 ) " +
-                $"S ON ( (S.\"Field1\" = T.\"Field1\" OR (S.\"Field1\" IS NULL AND T.\"Field1\" IS NULL)) ) " +
-                $"WHEN MATCHED THEN " +
-                $"UPDATE SET T.\"Field2\" = S.\"Field2\", T.\"Field3\" = S.\"Field3\" " +
-                $"WHEN NOT MATCHED THEN " +
-                $"INSERT ( \"Field2\", \"Field3\" ) " +
-                $"VALUES ( S.\"Field2\", S.\"Field3\" ); " +
-                $"SELECT COALESCE(( SELECT \"Field1\" FROM \"Table\" WHERE (\"Field1\" = :Field1) ), ( SELECT MAX( \"Field1\" ) FROM \"Table\" )) " +
-                $"FROM SYSIBM.SYSDUMMY1";
+            var expected = CreateExpectedIdentityQualifiedMerge(string.Empty, null);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);
@@ -1899,7 +1883,7 @@ namespace RepoDb.Db2.UnitTests
         }
 
         [TestMethod]
-        public void ThrowExceptionOnDb2StatementBuilderCreateMergeAllIfBatchSizeIsGreaterThanOneAndIdentityIsTheQualifier()
+        public void TestDb2StatementBuilderCreateMergeAllWithIdentityQualifierForTwoBatches()
         {
             // Setup
             var statementBuilder = StatementBuilderMapper.Get<DB2Connection>();
@@ -1909,13 +1893,39 @@ namespace RepoDb.Db2.UnitTests
             var identityField = new DbField("Field1", false, true, false, typeof(int), null, null, null, null);
 
             // Act
-            Assert.Throws<NotSupportedException>(() =>
-                statementBuilder.CreateMergeAll(tableName: tableName,
-                    fields: fields,
-                    qualifiers: qualifiers,
-                    batchSize: 2,
-                    primaryField: null,
-                    identityField: identityField));
+            var actual = statementBuilder.CreateMergeAll(tableName: tableName,
+                fields: fields,
+                qualifiers: qualifiers,
+                batchSize: 2,
+                primaryField: null,
+                identityField: identityField);
+            var expected = string.Concat(
+                CreateExpectedIdentityQualifiedMerge(string.Empty, "0"), "; ",
+                CreateExpectedIdentityQualifiedMerge("_1", "1"));
+
+            // Assert
+            Assert.AreEqual(expected, actual, StringComparer.Ordinal);
+        }
+
+        /// <summary>
+        /// The statements of one row that is qualified by its identity column ('Field1').
+        /// </summary>
+        private static string CreateExpectedIdentityQualifiedMerge(string suffix,
+            string orderColumnIndex)
+        {
+            var source = $"(SELECT :Field1{suffix} AS \"Field1\", :Field2{suffix} AS \"Field2\", :Field3{suffix} AS \"Field3\" FROM SYSIBM.SYSDUMMY1) S";
+            var join = "(S.\"Field1\" = T.\"Field1\" OR (S.\"Field1\" IS NULL AND T.\"Field1\" IS NULL))";
+            var order = orderColumnIndex == null ? string.Empty :
+                $", CAST(:__RepoDb_OrderColumn_{orderColumnIndex} AS INTEGER) AS \"__RepoDb_OrderColumn\"";
+
+            return $"MERGE INTO \"Table\" T USING {source} ON ( {join} ) " +
+                "WHEN MATCHED THEN UPDATE SET T.\"Field2\" = S.\"Field2\", T.\"Field3\" = S.\"Field3\" " +
+                "WHEN NOT MATCHED AND S.\"Field1\" IS NOT NULL AND S.\"Field1\" <> 0 THEN " +
+                "INSERT ( \"Field1\", \"Field2\", \"Field3\" ) VALUES ( S.\"Field1\", S.\"Field2\", S.\"Field3\" ); " +
+                "WITH G AS (SELECT \"Field1\" AS \"Result\" FROM FINAL TABLE (" +
+                $"INSERT INTO \"Table\" ( \"Field2\", \"Field3\" ) SELECT S.\"Field2\", S.\"Field3\" FROM {source} " +
+                $"WHERE (S.\"Field1\" IS NULL OR S.\"Field1\" = 0) AND NOT EXISTS (SELECT 1 FROM \"Table\" T WHERE {join}))) " +
+                $"SELECT COALESCE(MAX(G.\"Result\"), CAST(:Field1{suffix} AS INTEGER)) AS \"Result\"{order} FROM G";
         }
 
         [TestMethod]
@@ -1965,17 +1975,7 @@ namespace RepoDb.Db2.UnitTests
                 batchSize: 1,
                 primaryField: null,
                 identityField: identityField);
-            var expected = $"" +
-                $"MERGE INTO \"Table\" T " +
-                $"USING ( SELECT :Field1 AS \"Field1\", :Field2 AS \"Field2\", :Field3 AS \"Field3\" FROM SYSIBM.SYSDUMMY1 ) " +
-                $"S ON ( (S.\"Field1\" = T.\"Field1\" OR (S.\"Field1\" IS NULL AND T.\"Field1\" IS NULL)) ) " +
-                $"WHEN MATCHED THEN " +
-                $"UPDATE SET T.\"Field2\" = S.\"Field2\", T.\"Field3\" = S.\"Field3\" " +
-                $"WHEN NOT MATCHED THEN " +
-                $"INSERT ( \"Field2\", \"Field3\" ) " +
-                $"VALUES ( S.\"Field2\", S.\"Field3\" ); " +
-                $"SELECT COALESCE(( SELECT \"Field1\" FROM \"Table\" WHERE (\"Field1\" = :Field1) ), ( SELECT MAX( \"Field1\" ) FROM \"Table\" )) " +
-                $"FROM SYSIBM.SYSDUMMY1";
+            var expected = CreateExpectedIdentityQualifiedMerge(string.Empty, null);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);

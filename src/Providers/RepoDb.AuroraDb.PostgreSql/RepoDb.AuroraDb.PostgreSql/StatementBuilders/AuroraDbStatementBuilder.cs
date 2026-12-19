@@ -416,6 +416,11 @@ namespace RepoDb.StatementBuilders
                     qualifiers?.Any(qf => string.Equals(qf.Name, f.Name, StringComparison.OrdinalIgnoreCase)) != true)
                 .AsList();
 
+            if (IsIdentityQualified(fields, qualifiers, identityField))
+            {
+                return BuildIdentityQualifiedMerge(tableName, fields, qualifiers, updatableFields, primaryField, identityField, 0, null);
+            }
+
             // Build the query
             builder.Clear()
                 .Insert()
@@ -466,6 +471,88 @@ namespace RepoDb.StatementBuilders
 
             // Return the query
             return builder.GetString();
+        }
+
+        /// <summary>
+        /// Gets a value that indicates whether the identity field is one of the qualifiers.
+        /// </summary>
+        private static bool IsIdentityQualified(IEnumerable<Field> fields,
+            IEnumerable<Field> qualifiers,
+            DbField identityField) =>
+            identityField != null &&
+            qualifiers.Any(qf => string.Equals(qf.Name, identityField.Name, StringComparison.OrdinalIgnoreCase)) &&
+            fields.Any(f => string.Equals(f.Name, identityField.Name, StringComparison.OrdinalIgnoreCase)) &&
+            fields.Any(f => !string.Equals(f.Name, identityField.Name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// Composes the statement that merges one row whose identity column is a qualifier. A row that carries an identity
+        /// value (neither NULL nor 0) is upserted with that value. A row without it is inserted without the column, so the
+        /// database generates the value; a clash with an existing row then fails instead of overwriting that row.
+        /// </summary>
+        private string BuildIdentityQualifiedMerge(string tableName,
+            IEnumerable<Field> fields,
+            IEnumerable<Field> qualifiers,
+            IEnumerable<Field> updatableFields,
+            DbField primaryField,
+            DbField identityField,
+            int index,
+            string orderColumn)
+        {
+            var insertableFields = fields
+                .Where(f => !string.Equals(f.Name, identityField.Name, StringComparison.OrdinalIgnoreCase))
+                .AsList();
+            var identityParameter = identityField.Name.AsParameter(index, DbSetting);
+            var keyColumn = GetReturnKeyColumnAsDbField(primaryField, identityField);
+            var returnValue = "NULL";
+
+            if (keyColumn != null)
+            {
+                var databaseType = GetDatabaseType(keyColumn);
+                returnValue = string.IsNullOrWhiteSpace(databaseType) ?
+                    keyColumn.Name.AsQuoted(DbSetting) : $"CAST({keyColumn.Name.AsQuoted(DbSetting)} AS {databaseType})";
+            }
+
+            var returning = string.Concat("RETURNING ", returnValue, " AS ", "Result".AsQuoted(DbSetting),
+                orderColumn == null ? string.Empty : ", " + orderColumn);
+            var columns = "Result".AsQuoted(DbSetting) + (orderColumn == null ? string.Empty : ", " + "OrderColumn".AsQuoted(DbSetting));
+
+            // A row without an identity value
+            var generated = new QueryBuilder()
+                .Clear()
+                .Insert()
+                .Into()
+                .TableNameFrom(tableName, DbSetting)
+                .OpenParen()
+                .FieldsFrom(insertableFields, DbSetting)
+                .CloseParen()
+                .Select()
+                .ParametersFrom(insertableFields, index, DbSetting)
+                .WriteText(string.Concat("WHERE NULLIF(", identityParameter, ", 0) IS NULL"))
+                .WriteText(returning)
+                .GetString();
+
+            // A row with an identity value
+            var upserted = new QueryBuilder()
+                .Clear()
+                .Insert()
+                .Into()
+                .TableNameFrom(tableName, DbSetting)
+                .OpenParen()
+                .FieldsFrom(fields, DbSetting)
+                .CloseParen()
+                .WriteText("OVERRIDING SYSTEM VALUE")
+                .Select()
+                .ParametersFrom(fields, index, DbSetting)
+                .WriteText(string.Concat("WHERE NULLIF(", identityParameter, ", 0) IS NOT NULL"))
+                .OnConflict(qualifiers, DbSetting)
+                .DoUpdate()
+                .Set()
+                .FieldsAndParametersFrom(updatableFields, index, DbSetting)
+                .WriteText(returning)
+                .GetString();
+
+            return string.Concat("WITH G AS (", generated, "), U AS (", upserted, ") SELECT ", columns,
+                " FROM G UNION ALL SELECT ", columns, " FROM U ;");
         }
 
         #endregion
@@ -541,6 +628,15 @@ namespace RepoDb.StatementBuilders
                 var databaseType = GetDatabaseType(keyColumn);
                 returnValue = string.IsNullOrWhiteSpace(databaseType) ?
                     keyColumn.Name.AsQuoted(DbSetting) : $"CAST({keyColumn.Name.AsQuoted(DbSetting)} AS {databaseType})";
+            }
+
+            if (IsIdentityQualified(fields, qualifiers, identityField))
+            {
+                return Enumerable.Range(0, batchSize)
+                    .Select(index => BuildIdentityQualifiedMerge(tableName, fields, qualifiers, updatableFields,
+                        primaryField, identityField, index,
+                        $"{DbSetting.ParameterPrefix}__RepoDb_OrderColumn_{index}" + " AS " + "OrderColumn".AsQuoted(DbSetting)))
+                    .Join(" ");
             }
 
             // Clear the builder

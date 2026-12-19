@@ -18,17 +18,8 @@ using System.Threading.Tasks;
 namespace RepoDb.Db2.IntegrationTests.Operations
 {
     /// <summary>
-    /// NOTE: Db2DbSetting.IsMultiStatementExecutable is true, so MergeAll batches multiple rows
-    /// into a single round trip when they can be safely correlated back to their entities - but
-    /// Db2StatementBuilder.CreateMergeAll throws NotSupportedException for a batchSize greater
-    /// than 1 whenever the identity column is (the default) qualifier, since a freshly-inserted
-    /// row's generated identity can't be safely correlated back to a specific entity within a
-    /// batch that may mix matched and unmatched rows (see the remarks on CreateMergeAll). Every
-    /// test below that merges by "Id" (CompleteTable's identity column - the default qualifier
-    /// whenever none is passed explicitly) therefore passes an explicit <c>batchSize: 1</c> to
-    /// keep the pre-batching, one-round-trip-per-row behavior; "...WithNaturalKeyQualifier..."
-    /// below demonstrates genuine multi-row batching success using a non-identity qualifier
-    /// instead, and "ThrowExceptionOnDb2ConnectionMergeAll..." demonstrates the guard itself.
+    /// NOTE: MergeAll batches multiple rows into a single round trip. Some of the tests below pass an explicit
+    /// <c>batchSize: 1</c> to also cover the one-round-trip-per-row behavior.
     /// </summary>
     [TestClass]
     public class MergeAllTest
@@ -195,15 +186,25 @@ namespace RepoDb.Db2.IntegrationTests.Operations
         }
 
         [TestMethod]
-        public void ThrowExceptionOnDb2ConnectionMergeAllWhenIdentityIsQualifierAndBatchSizeIsGreaterThanOne()
+        public void TestDb2ConnectionMergeAllWhenIdentityIsQualifierAndBatchSizeIsGreaterThanOne()
         {
             // Setup
             var tables = Helper.CreateCompleteTables(10).AsList();
+            tables.ForEach(table => table.Id = 0);
 
             using var connection = new DB2Connection(Database.ConnectionString);
 
-            // Act/Assert
-            Assert.Throws<System.NotSupportedException>(() => connection.MergeAll<CompleteTable>(tables));
+            // Act: the first call inserts and writes the generated identities back, the second one updates
+            var inserted = connection.MergeAll<CompleteTable>(tables);
+            var updated = connection.MergeAll<CompleteTable>(tables);
+
+            // Assert
+            Assert.AreEqual(tables.Count, inserted);
+            Assert.AreEqual(tables.Count, updated);
+            Assert.AreEqual(tables.Count, connection.CountAll<CompleteTable>());
+
+            var queryResult = connection.QueryAll<CompleteTable>();
+            tables.ForEach(table => Helper.AssertPropertiesEquality(table, queryResult.First(e => e.Id == table.Id)));
         }
 
         [TestMethod]
@@ -375,16 +376,25 @@ namespace RepoDb.Db2.IntegrationTests.Operations
         }
 
         [TestMethod]
-        public async Task ThrowExceptionOnDb2ConnectionMergeAllAsyncWhenIdentityIsQualifierAndBatchSizeIsGreaterThanOne()
+        public async Task TestDb2ConnectionMergeAllAsyncWhenIdentityIsQualifierAndBatchSizeIsGreaterThanOne()
         {
             // Setup
             var tables = Helper.CreateCompleteTables(10).AsList();
+            tables.ForEach(table => table.Id = 0);
 
             using var connection = new DB2Connection(Database.ConnectionString);
 
-            // Act/Assert: see the sync counterpart's remarks.
-            await Assert.ThrowsAsync<System.NotSupportedException>(() =>
-                connection.MergeAllAsync<CompleteTable>(tables)).ConfigureAwait(false);
+            // Act: the first call inserts and writes the generated identities back, the second one updates
+            var inserted = await connection.MergeAllAsync<CompleteTable>(tables).ConfigureAwait(false);
+            var updated = await connection.MergeAllAsync<CompleteTable>(tables).ConfigureAwait(false);
+
+            // Assert
+            Assert.AreEqual(tables.Count, inserted);
+            Assert.AreEqual(tables.Count, updated);
+            Assert.AreEqual(tables.Count, connection.CountAll<CompleteTable>());
+
+            var queryResult = connection.QueryAll<CompleteTable>();
+            tables.ForEach(table => Helper.AssertPropertiesEquality(table, queryResult.First(e => e.Id == table.Id)));
         }
 
         [TestMethod]
