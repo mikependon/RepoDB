@@ -13,10 +13,6 @@ namespace RepoDb.Exceptions
     /// <summary>
     /// An exception that is being thrown if the query has returned more than one row when only a single row was expected.
     /// </summary>
-    /// <remarks>
-    /// Creates a new instance of <see cref="MultipleRowsFoundException"/> class.
-    /// </remarks>
-    /// <param name="message">The exception message.</param>
     public class MultipleRowsFoundException : Exception
     {
         /// <summary>

@@ -1316,15 +1316,15 @@ namespace RepoDb
                     string.Equals(identityField?.Name, primaryField.Name, StringComparison.OrdinalIgnoreCase);
 
                 return new DbField(primaryField.Name,
-isPrimary: true,
+                    isPrimary: true,
                     isIdentity,
-isNullable: false,
+                    isNullable: false,
                     primaryField.Type,
-size: null,
-precision: null,
-scale: null,
-databaseType: null,
-hasDefaultValue: false);
+                    size: null,
+                    precision: null,
+                    scale: null,
+                    databaseType: dbFields?.GetByName(primaryField.Name)?.DatabaseType,
+                    hasDefaultValue: false);
             }
 
             return null;
@@ -1373,14 +1373,14 @@ hasDefaultValue: false);
 
                 return new DbField(identityField.Name,
                     isPrimary,
-isIdentity: true,
-isNullable: false,
+                    isIdentity: true,
+                    isNullable: false,
                     identityField.Type,
-size: null,
-precision: null,
-scale: null,
-databaseType: null,
-hasDefaultValue: false);
+                    size: null,
+                    precision: null,
+                    scale: null,
+                    databaseType: dbFields?.GetByName(identityField.Name)?.DatabaseType,
+                    hasDefaultValue: false);
             }
 
             return null;

@@ -71,6 +71,7 @@ namespace RepoDb.Reflection
                 var classProperty = PropertyCache.Get(entityType, property, includeMappings: true);
                 valueExpression = ConvertExpressionToPropertyHandlerSetExpression(valueExpression,
 parameterExpression: null, classProperty, targetType ?? classProperty.PropertyInfo.PropertyType);
+                valueExpression = ConvertExpressionToAssignableExpression(valueExpression, property.PropertyType);
             }
 
             // Assign the value into DataEntity.Property
@@ -82,5 +83,16 @@ parameterExpression: null, classProperty, targetType ?? classProperty.PropertyIn
             return Expression.Lambda<Action<object, object>>(propertyAssignment,
                 entityParameter, valueParameter).Compile();
         }
+
+        /// <summary>
+        /// Casts the expression into the type of the property when it cannot be assigned to it as is, i.e.: when the
+        /// <c>Set</c> method of a property handler returns a more general type than the type of the property.
+        /// </summary>
+        /// <param name="expression">The expression of the value.</param>
+        /// <param name="propertyType">The type of the property.</param>
+        /// <returns>The assignable expression.</returns>
+        private static Expression ConvertExpressionToAssignableExpression(Expression expression,
+            Type propertyType) =>
+            propertyType.IsAssignableFrom(expression.Type) ? expression : ConvertExpressionToTypeExpression(expression, propertyType);
     }
 }

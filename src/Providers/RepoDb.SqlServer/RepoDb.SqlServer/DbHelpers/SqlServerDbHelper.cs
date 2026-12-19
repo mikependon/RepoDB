@@ -10,6 +10,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Data.SqlClient;
 using RepoDb.Extensions;
+using RepoDb.Helpers;
 using RepoDb.Interfaces;
 using RepoDb.Resolvers;
 using System;
@@ -348,6 +349,9 @@ namespace RepoDb.DbHelpers
             {
                 parameter.TypeName = table.TableName;
             }
+
+            // CLR user-defined types (i.e.: hierarchyid, geography and geometry)
+            SqlServerUdtParameterHelper.Configure(parameter);
         }
 
         #endregion
