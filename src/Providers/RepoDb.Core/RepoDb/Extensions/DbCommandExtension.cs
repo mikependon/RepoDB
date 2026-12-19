@@ -916,7 +916,7 @@ namespace RepoDb.Extensions
             {
                 var dbFieldType = TypeCache.Get(dbField.Type).GetUnderlyingType();
 
-                if (dbFieldType != valueType)
+                if (dbFieldType != valueType && !IsAssignableWithoutConversion(value, dbFieldType))
                 {
                     if (value != null)
                     {
@@ -931,6 +931,16 @@ namespace RepoDb.Extensions
 
             return false;
         }
+
+        /// <summary>
+        /// Checks whether the value can be passed as is, as it cannot be converted but is already of the target type.
+        /// </summary>
+        /// <param name="value">The value of the parameter.</param>
+        /// <param name="targetType">The type of the column.</param>
+        /// <returns><c>true</c> if the value is not <see cref="IConvertible"/> and is assignable to the target type.</returns>
+        private static bool IsAssignableWithoutConversion(object value,
+            Type targetType) =>
+            value is not null and not IConvertible && targetType?.IsInstanceOfType(value) == true;
 
         /// <summary>
         ///

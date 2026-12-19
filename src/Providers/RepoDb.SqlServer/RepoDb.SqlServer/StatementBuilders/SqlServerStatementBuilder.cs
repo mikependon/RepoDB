@@ -807,6 +807,12 @@ namespace RepoDb.StatementBuilders
         /// <returns>The database type of the key, or <c>null</c> if the type of the key cannot be resolved.</returns>
         private static string GetKeyDatabaseType(DbField keyColumn)
         {
+            // A hierarchyid key has no matching DbType, and cannot be converted to a string or held in a SQL_VARIANT
+            if (string.Equals(keyColumn.DatabaseType, "hierarchyid", System.StringComparison.OrdinalIgnoreCase))
+            {
+                return "[hierarchyid]";
+            }
+
             var dbType = new ClientTypeToDbTypeResolver().Resolve(keyColumn.Type);
             if (dbType == null)
             {

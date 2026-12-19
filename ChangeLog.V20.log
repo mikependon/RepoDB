@@ -1,0 +1,49 @@
+RepoDB 2.0 - Change Log
+=======================
+
+[2026-12-19] SQL Server: hierarchyid, geography and geometry parameter values
+Packages: RepoDb, RepoDb.SqlServer
+
+Problem
+-------
+Using a Microsoft.SqlServer.Types.SqlHierarchyId value against a hierarchyid primary key failed:
+- Query, Exists, Delete and Update threw "Object must implement IConvertible."
+- Insert and Merge failed to convert the parameter value from SqlHierarchyId to String.
+
+What works now
+--------------
+- A SqlHierarchyId value can be used in QueryField (including In and Between) and anonymous object conditions,
+  and in Query, Exists, Delete, Update, Insert and Merge (synchronous and asynchronous).
+- SqlHierarchyId, SqlGeography and SqlGeometry values are sent as SQL Server user-defined type (UDT) parameters.
+  A null UDT value is sent as DBNull.
+- No configuration is needed, and RepoDb.SqlServer has no new package dependency
+  (the application provides Microsoft.SqlServer.Types).
+
+New: SqlServerHierarchyIdToStringPropertyHandler (RepoDb.PropertyHandlers.SqlServer)
+--------------------------------------------------------------------------------
+Maps a hierarchyid column into a string property that holds the path (for example "/1/1/").
+
+    [Map("[dbo].[Document]")]
+    public class Document
+    {
+        [PropertyHandler(typeof(SqlServerHierarchyIdToStringPropertyHandler))]
+        public string DocumentNode { get; set; }
+    }
+
+Changes
+-------
+RepoDb (Core)
+- A parameter value that is not IConvertible, and is already assignable to the column type, is no longer converted.
+- The key column that is used to build a statement keeps its database type.
+- Writing a returned key into an entity whose property handler Set method returns a more general type
+  than the property no longer fails.
+- A value of a SQL CLR type (INullable) that is not IConvertible can be converted into a string.
+
+RepoDb.SqlServer
+- The parameters of the hierarchyid, geography and geometry values are configured as UDT parameters.
+- A returned hierarchyid key is converted and held as hierarchyid by Insert and Merge.
+
+Not covered
+-----------
+- An expression condition such as "e => e.Node == node" is not supported, as SqlHierarchyId comparisons return SqlBoolean.
+- InsertAll, MergeAll, UpdateAll, DeleteAll and the bulk operations were not tested with these types.

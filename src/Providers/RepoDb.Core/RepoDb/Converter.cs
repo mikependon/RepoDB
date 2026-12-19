@@ -10,6 +10,7 @@
 using RepoDb.Enumerations;
 using RepoDb.Extensions;
 using System;
+using System.Data.SqlTypes;
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
@@ -208,6 +209,11 @@ namespace RepoDb
                     throw new InvalidCastException($"Failed to convert '{(value == DBNull.Value ? "DBNull" : "Null")}' to '{type.GetUnderlyingType().FullName}'. " +
                         $"Consider enabling 'GlobalConfiguration.Options.ConversionType' to '{ConversionType.Automatic.ToString()}' or make the type '{type.FullName}' nullable.");
                 }
+            }
+            // A SQL Server CLR type (i.e.: hierarchyid) is not IConvertible, but it has a text form
+            if (type == StaticType.String && value is INullable and not IConvertible)
+            {
+                return value.ToString();
             }
             try
             {
