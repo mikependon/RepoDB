@@ -10,9 +10,9 @@
 using RepoDb.Enumerations;
 using RepoDb.Extensions;
 using System;
-using System.Data.SqlTypes;
 using System.Data;
 using System.Data.Common;
+using System.Data.SqlTypes;
 using System.Globalization;
 
 namespace RepoDb
@@ -177,11 +177,6 @@ namespace RepoDb
             }
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
         /// <summary>
         /// The non-generic equivalent of the <see cref="ToType{T}(object, bool)"/> method, which does not require the generic
         /// method to be instantiated at runtime (not possible when publishing with NativeAOT). The default value of the target

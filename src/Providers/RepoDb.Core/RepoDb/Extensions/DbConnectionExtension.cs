@@ -4319,6 +4319,7 @@ isDisposeConnection: false,
         /// <param name="entityType"></param>
         /// <param name="dbFields"></param>
         /// <param name="skipCommandArrayParametersCheck"></param>
+        /// <param name="forceAutomaticConversion"></param>
         /// <returns></returns>
         internal static async Task<TResult> ExecuteScalarAsyncInternal<TResult>(this IDbConnection connection,
             string commandText,
@@ -5460,6 +5461,8 @@ isDisposeConnection: false,
         /// <param name="entityType"></param>
         /// <param name="dbFields"></param>
         /// <param name="skipCommandArrayParametersCheck"></param>
+        /// <param name="traceKey"></param>
+        /// <param name="trace"></param>
         /// <returns></returns>
         internal static DbCommand CreateDbCommandForExecution(this IDbConnection connection,
             string commandText,
@@ -5513,6 +5516,8 @@ isDisposeConnection: false,
         /// <param name="entityType"></param>
         /// <param name="dbFields"></param>
         /// <param name="skipCommandArrayParametersCheck"></param>
+        /// <param name="traceKey"></param>
+        /// <param name="trace"></param>
         /// <returns></returns>
         internal static async Task<DbCommand> CreateDbCommandForExecutionAsync(this IDbConnection connection,
             string commandText,

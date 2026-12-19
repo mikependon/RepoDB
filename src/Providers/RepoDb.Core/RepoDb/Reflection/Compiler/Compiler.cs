@@ -262,6 +262,7 @@ namespace RepoDb.Reflection
         ///
         /// </summary>
         /// <param name="handlerInstance"></param>
+        /// <param name="modelType"></param>
         /// <returns></returns>
         internal static MethodInfo GetClassHandlerGetMethod(object handlerInstance,
             Type modelType)
@@ -273,6 +274,7 @@ namespace RepoDb.Reflection
         ///
         /// </summary>
         /// <param name="handlerInstance"></param>
+        /// <param name="modelType"></param>
         /// <returns></returns>
         internal static MethodInfo GetClassHandlerSetMethod(object handlerInstance,
             Type modelType)
@@ -2559,6 +2561,7 @@ parameterExpression: null, classProperty: null, TypeCache.Get(dbField.Type).GetU
         ///
         /// </summary>
         /// <param name="dbCommandExpression"></param>
+        /// <param name="entityType"></param>
         /// <param name="entityExpression"></param>
         /// <param name="fieldDirection"></param>
         /// <param name="entityIndex"></param>

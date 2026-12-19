@@ -871,6 +871,7 @@ namespace RepoDb.Extensions
         /// </summary>
         /// <param name="parameter"></param>
         /// <param name="attributes"></param>
+        /// <param name="dbSetting">The database setting currently in used.</param>
         private static void InvokePropertyValueAttributes(IDbDataParameter parameter,
             IEnumerable<PropertyValueAttribute> attributes,
             IDbSetting dbSetting)

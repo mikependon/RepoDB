@@ -100,6 +100,7 @@ namespace RepoDb.Interfaces
         /// Gets a value that indicates whether <see cref="System.Data.IDataParameter.DbType"/> must be assigned
         /// an (inferred, if not explicitly given) value before <see cref="System.Data.IDataParameter.Value"/> is
         /// set.
+        /// </summary>
         bool RequiresDbTypeBeforeValue { get; }
 
         /// <summary>
