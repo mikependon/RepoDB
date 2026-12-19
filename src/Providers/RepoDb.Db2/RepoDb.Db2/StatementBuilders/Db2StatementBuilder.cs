@@ -11,6 +11,7 @@ using RepoDb.Extensions;
 using RepoDb.Interfaces;
 using RepoDb.Resolvers;
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -488,6 +489,12 @@ namespace RepoDb.StatementBuilders
                 .Where(field => qualifiers.Any(qf => string.Equals(qf.Name, field.Name, StringComparison.OrdinalIgnoreCase)) != true &&
                     !string.Equals(field.Name, identityField?.Name, StringComparison.OrdinalIgnoreCase));
 
+            if (IsQualifier(identityField, qualifiers))
+            {
+                return BuildIdentityQualifiedMerge(tableName, fields, qualifiers, insertableFields, updateableFields,
+                    primaryField, identityField, 0, null);
+            }
+
             // Initialize the builder
             var builder = new QueryBuilder();
             builder.Clear()
@@ -598,26 +605,24 @@ namespace RepoDb.StatementBuilders
                 }
             }
 
-            // TODO: A DB2 limitation. The batched MergeAll can only safely correlate each returned key back to the entity.
-            // It is important to test and verify the behavior, or else, uncomment the error handler below.
-            if (identityField != null &&
-                qualifiers.Any(qf => string.Equals(qf.Name, identityField.Name, StringComparison.OrdinalIgnoreCase)))
-            {
-                throw new NotSupportedException(
-                    $"MergeAll cannot batch multiple rows into a single round-trip for '{tableName}' " +
-                    $"when the identity column ('{identityField.Name}') is used as a qualifier - a " +
-                    "freshly-inserted row's generated identity value can't be safely correlated back " +
-                    "to a specific entity within a batch that may mix matched and unmatched rows. " +
-                    "Pass an explicit non-identity qualifier (e.g. a natural key) to MergeAll, or call " +
-                    "it with a batch size of 1.");
-            }
-
             // Get the insertable and updateable fields
             var insertableFields = fields
                 .Where(field => !string.Equals(field.Name, identityField?.Name, StringComparison.OrdinalIgnoreCase));
             var updateableFields = fields
                 .Where(field => qualifiers.Any(qf => string.Equals(qf.Name, field.Name, StringComparison.OrdinalIgnoreCase)) != true &&
                     !string.Equals(field.Name, identityField?.Name, StringComparison.OrdinalIgnoreCase));
+
+            // A row without an identity value needs its own INSERT to return the generated one, hence the statements of
+            // the rows are composed one by one, each returning its key together with its position.
+            if (IsQualifier(identityField, qualifiers))
+            {
+                return Enumerable.Range(0, batchSize)
+                    .Select(index => BuildIdentityQualifiedMerge(tableName, fields, qualifiers, insertableFields, updateableFields,
+                        primaryField, identityField, index,
+                        string.Concat("CAST(", DbSetting.ParameterPrefix, "__RepoDb_OrderColumn_", index.ToString(CultureInfo.InvariantCulture),
+                            " AS INTEGER) AS ", "__RepoDb_OrderColumn".AsQuoted(DbSetting))))
+                    .Join("; ");
+            }
 
             // Build the query. Extends the single-row CreateMerge's USING clause to a
             // <batchSize>-row source by UNION ALL-ing one "SELECT ... FROM SYSIBM.SYSDUMMY1" per
@@ -1122,6 +1127,108 @@ namespace RepoDb.StatementBuilders
 
             return string.Concat("SELECT ", quotedKeyColumn,
                 " FROM FINAL TABLE (", dmlStatementWithoutTrailingSemicolon, ")");
+        }
+
+        /// <summary>
+        /// Gets a value that indicates whether the identity field is one of the qualifiers.
+        /// </summary>
+        private static bool IsQualifier(DbField identityField,
+            IEnumerable<Field> qualifiers) =>
+            identityField != null &&
+            qualifiers.Any(qf => string.Equals(qf.Name, identityField.Name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// Composes the statements that merge one row whose identity column is a qualifier. A row that carries an identity
+        /// value (neither NULL nor 0) is inserted with that value by the MERGE statement. A row without it is inserted by a
+        /// separate statement, which returns the generated value.
+        /// </summary>
+        private string BuildIdentityQualifiedMerge(string tableName,
+            IEnumerable<Field> fields,
+            IEnumerable<Field> qualifiers,
+            IEnumerable<Field> insertableFields,
+            IEnumerable<Field> updateableFields,
+            DbField primaryField,
+            DbField identityField,
+            int index,
+            string orderColumn)
+        {
+            var identity = string.Concat("S.", identityField.Name.AsField(DbSetting));
+            var hasValue = string.Concat(identity, " IS NOT NULL AND ", identity, " <> 0");
+            var join = qualifiers
+                .Select(field => field.AsJoinQualifier("S", "T", true, DbSetting))
+                .Join(" AND ");
+            var source = string.Concat("(SELECT ", BuildCastedParametersAsFields(fields, index, DbSetting), " FROM SYSIBM.SYSDUMMY1) S");
+
+            // MERGE: the matched rows, and the new rows that carry an identity value
+            var builder = new QueryBuilder();
+            builder.Clear()
+                .Merge()
+                .Into()
+                .TableNameFrom(tableName, DbSetting)
+                .WriteText("T")
+                .Using()
+                .WriteText(source)
+                .On()
+                .OpenParen()
+                .WriteText(join)
+                .CloseParen()
+                .When()
+                .Matched()
+                .Then()
+                .Update()
+                .Set()
+                .FieldsAndAliasFieldsFrom(updateableFields, "T", "S", DbSetting)
+                .WriteText(string.Concat("WHEN NOT MATCHED AND ", hasValue, " THEN"));
+
+            if (identityField.IsGeneratedAlways)
+            {
+                // An explicit value cannot be written, fail rather than insert the row under another identity
+                builder.WriteText("SIGNAL SQLSTATE '75001' SET MESSAGE_TEXT = 'The identity column is GENERATED ALWAYS.'");
+            }
+            else
+            {
+                builder
+                    .Insert()
+                    .OpenParen()
+                    .FieldsFrom(fields, DbSetting)
+                    .CloseParen()
+                    .Values()
+                    .OpenParen()
+                    .AsAliasFieldsFrom(fields, "S", DbSetting)
+                    .CloseParen();
+            }
+
+            var merge = builder.GetString();
+
+            // INSERT: the new rows without an identity value
+            var keyColumn = GetReturnKeyColumnAsDbField(primaryField, identityField);
+            var insert = new QueryBuilder()
+                .Clear()
+                .Insert()
+                .Into()
+                .TableNameFrom(tableName, DbSetting)
+                .OpenParen()
+                .FieldsFrom(insertableFields, DbSetting)
+                .CloseParen()
+                .Select()
+                .AsAliasFieldsFrom(insertableFields, "S", DbSetting)
+                .From()
+                .WriteText(source)
+                .WriteText(string.Concat("WHERE (", identity, " IS NULL OR ", identity, " = 0) AND NOT EXISTS (SELECT 1 FROM"))
+                .TableNameFrom(tableName, DbSetting)
+                .WriteText(string.Concat("T WHERE ", join, ")"))
+                .GetString();
+
+            // The key is the generated one if the row was inserted here, otherwise it is the one that was passed
+            var key = (keyColumn ?? identityField).Name;
+            var generated = string.Concat("WITH G AS (SELECT ", key.AsQuoted(DbSetting), " AS ", "Result".AsQuoted(DbSetting),
+                " FROM FINAL TABLE (", insert, ")) SELECT COALESCE(MAX(G.", "Result".AsQuoted(DbSetting), "), ",
+                BuildCastedParameter(new Field((keyColumn ?? identityField).Name, (keyColumn ?? identityField).Type), index, DbSetting),
+                ") AS ", "Result".AsQuoted(DbSetting),
+                orderColumn == null ? string.Empty : ", " + orderColumn,
+                " FROM G");
+
+            return string.Concat(merge, "; ", generated);
         }
 
         /// <summary>

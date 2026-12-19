@@ -9,6 +9,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using RepoDb.Contexts.Providers;
+using RepoDb.DbSettings;
 using RepoDb.Exceptions;
 using RepoDb.Extensions;
 using RepoDb.Interfaces;
@@ -2356,16 +2357,32 @@ namespace RepoDb
             }
             else
             {
-                // Call the insert operation
-                var insertResult = connection.Insert(tableName,
-                    entity,
-                    fields: fields,
-                    hints: hints,
-                    commandTimeout: commandTimeout,
-                    traceKey: traceKey,
-                    transaction: transaction,
-                    trace: trace,
-                    statementBuilder: statementBuilder);
+                // Call the insert operation. 'Insert' never writes the identity column, so it cannot be used for a new row
+                // that is qualified by its own identity value.
+                var identity = GetExplicitIdentity(connection, dbFields, entity, qualifiers, fields);
+                var insertResult = identity.Field != null ?
+                    InsertWithExplicitIdentity(connection,
+                        tableName,
+                        entity,
+                        identity.Field,
+                        identity.Value,
+                        dbFields,
+                        fields,
+                        hints,
+                        commandTimeout,
+                        traceKey,
+                        transaction,
+                        trace,
+                        statementBuilder) :
+                    connection.Insert(tableName,
+                        entity,
+                        fields: fields,
+                        hints: hints,
+                        commandTimeout: commandTimeout,
+                        traceKey: traceKey,
+                        transaction: transaction,
+                        trace: trace,
+                        statementBuilder: statementBuilder);
 
                 // Set the result
                 result = Converter.ToType<TResult>(insertResult);
@@ -2628,23 +2645,222 @@ namespace RepoDb
             }
             else
             {
-                // Call the insert operation
-                var insertResult = await connection.InsertAsync(tableName,
-                    entity,
-                    fields: fields,
-                    hints: hints,
-                    commandTimeout: commandTimeout,
-                    traceKey: traceKey,
-                    transaction: transaction,
-                    trace: trace,
-                    statementBuilder: statementBuilder,
-                    cancellationToken: cancellationToken).ConfigureAwait(false);
+                // Call the insert operation. 'InsertAsync' never writes the identity column, so it cannot be used for a new
+                // row that is qualified by its own identity value.
+                var identity = GetExplicitIdentity(connection, dbFields, entity, qualifiers, fields);
+                var insertResult = identity.Field != null ?
+                    await InsertWithExplicitIdentityAsync(connection,
+                        tableName,
+                        entity,
+                        identity.Field,
+                        identity.Value,
+                        dbFields,
+                        fields,
+                        hints,
+                        commandTimeout,
+                        traceKey,
+                        transaction,
+                        trace,
+                        statementBuilder,
+                        cancellationToken).ConfigureAwait(false) :
+                    await connection.InsertAsync(tableName,
+                        entity,
+                        fields: fields,
+                        hints: hints,
+                        commandTimeout: commandTimeout,
+                        traceKey: traceKey,
+                        transaction: transaction,
+                        trace: trace,
+                        statementBuilder: statementBuilder,
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
 
                 // Set the result
                 result = Converter.ToType<TResult>(insertResult);
             }
 
             // Return the result
+            return result;
+        }
+
+        #endregion
+
+        #region ExplicitIdentity
+
+        /// <summary>
+        /// Gets the identity field and value of an entity that must be inserted with that value. The field is null if the
+        /// database is expected to generate the value.
+        /// </summary>
+        private static (DbField Field, object Value) GetExplicitIdentity<[DynamicallyAccessedMembers(Trimming.Entity)] TEntity>(IDbConnection connection,
+            DbFieldCollection dbFields,
+            TEntity entity,
+            IEnumerable<Field> qualifiers,
+            IEnumerable<Field> fields)
+            where TEntity : class
+        {
+            var identity = dbFields?.GetIdentity();
+
+            if (identity == null ||
+                (connection.GetDbSetting() as BaseDbSetting)?.IsExplicitIdentitySupported != true ||
+                !ContainsField(qualifiers, identity.Name) ||
+                (fields != null && !ContainsField(fields, identity.Name)))
+            {
+                return default;
+            }
+
+            var value = default(object);
+            var type = GetEntityType<TEntity>(entity);
+
+            if (TypeCache.Get(type).IsDictionaryStringObject())
+            {
+                value = ((IDictionary<string, object>)entity)
+                    .FirstOrDefault(pair => string.Equals(pair.Key, identity.Name, StringComparison.OrdinalIgnoreCase))
+                    .Value;
+            }
+            else
+            {
+                var properties = type.IsGenericType ? (IEnumerable<ClassProperty>)type.GetClassProperties() : PropertyCache.Get(type);
+                value = properties?
+                    .FirstOrDefault(p => string.Equals(p.GetMappedName(), identity.Name, StringComparison.OrdinalIgnoreCase))?
+                    .PropertyInfo.GetValue(entity);
+            }
+
+            return value == null || value is DBNull || Convert.ToDecimal(value, System.Globalization.CultureInfo.InvariantCulture) == 0 ?
+                default : (identity, value);
+        }
+
+        private static bool ContainsField(IEnumerable<Field> fields,
+            string name) =>
+            fields.Any(field => string.Equals(field.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// Creates the INSERT command (including the identity column) of an entity and sets its parameters.
+        /// </summary>
+        private static DbCommand CreateExplicitIdentityInsertCommand<[DynamicallyAccessedMembers(Trimming.Entity)] TEntity>(IDbConnection connection,
+            string tableName,
+            TEntity entity,
+            DbField identity,
+            DbFieldCollection dbFields,
+            IEnumerable<Field> fields,
+            string hints,
+            int? commandTimeout,
+            IDbTransaction transaction,
+            IStatementBuilder statementBuilder)
+            where TEntity : class
+        {
+            var dbSetting = connection.GetDbSetting();
+            var entityType = GetEntityType<TEntity>(entity);
+            var targetFields = fields ?? dbFields.GetAsFields();
+            var inputFields = dbFields.GetItems()
+                .Where(dbField => targetFields.Any(field => string.Equals(field.Name.AsUnquoted(true, dbSetting),
+                    dbField.Name.AsUnquoted(true, dbSetting), StringComparison.OrdinalIgnoreCase)))
+                .AsList();
+
+            // The identity column is written like any other column, hence no identity field is given to the builder
+            var primary = dbFields.GetPrimary();
+            var commandText = (statementBuilder ?? connection.GetStatementBuilder()).CreateInsert(tableName,
+                inputFields.Select(dbField => new Field(dbField.Name)).AsList(),
+                primary,
+                null,
+                hints);
+
+            var command = (DbCommand)connection.EnsureOpen().CreateCommand(commandText,
+                CommandType.Text, commandTimeout, transaction);
+
+            FunctionCache.GetDataEntityDbParameterSetterCompiledFunction(entityType,
+                string.Concat(entityType.FullName, ".", tableName, ".IdentityInsert.", identity.Name),
+                inputFields,
+                null,
+                dbSetting,
+                connection.GetDbHelper())(command, entity);
+
+            return command;
+        }
+
+        private static object InsertWithExplicitIdentity<[DynamicallyAccessedMembers(Trimming.Entity)] TEntity>(IDbConnection connection,
+            string tableName,
+            TEntity entity,
+            DbField identity,
+            object identityValue,
+            DbFieldCollection dbFields,
+            IEnumerable<Field> fields,
+            string hints,
+            int? commandTimeout,
+            string traceKey,
+            IDbTransaction transaction,
+            ITrace trace,
+            IStatementBuilder statementBuilder)
+            where TEntity : class
+        {
+            using var command = CreateExplicitIdentityInsertCommand(connection, tableName, entity, identity, dbFields,
+                fields, hints, commandTimeout, transaction, statementBuilder);
+
+            var traceResult = Tracer.InvokeBeforeExecution(traceKey, trace, command);
+            if (traceResult?.CancellableTraceLog?.IsCancelled == true)
+            {
+                return null;
+            }
+
+            var result = default(object);
+            Exception executionError = null;
+            try
+            {
+                result = Converter.DbNullToNull(command.ExecuteScalar()) ?? identityValue;
+            }
+            catch (Exception exception)
+            {
+                executionError = exception;
+                throw;
+            }
+            finally
+            {
+                Tracer.InvokeAfterExecution(traceResult, trace, result, executionError);
+            }
+
+            return result;
+        }
+
+        private static async Task<object> InsertWithExplicitIdentityAsync<[DynamicallyAccessedMembers(Trimming.Entity)] TEntity>(IDbConnection connection,
+            string tableName,
+            TEntity entity,
+            DbField identity,
+            object identityValue,
+            DbFieldCollection dbFields,
+            IEnumerable<Field> fields,
+            string hints,
+            int? commandTimeout,
+            string traceKey,
+            IDbTransaction transaction,
+            ITrace trace,
+            IStatementBuilder statementBuilder,
+            CancellationToken cancellationToken)
+            where TEntity : class
+        {
+            await connection.EnsureOpenAsync(cancellationToken).ConfigureAwait(false);
+            using var command = CreateExplicitIdentityInsertCommand(connection, tableName, entity, identity, dbFields,
+                fields, hints, commandTimeout, transaction, statementBuilder);
+
+            var traceResult = await Tracer.InvokeBeforeExecutionAsync(traceKey, trace, command, cancellationToken).ConfigureAwait(false);
+            if (traceResult?.CancellableTraceLog?.IsCancelled == true)
+            {
+                return null;
+            }
+
+            var result = default(object);
+            Exception executionError = null;
+            try
+            {
+                result = Converter.DbNullToNull(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false)) ?? identityValue;
+            }
+            catch (Exception exception)
+            {
+                executionError = exception;
+                throw;
+            }
+            finally
+            {
+                await Tracer.InvokeAfterExecutionAsync(traceResult, trace, result, cancellationToken, executionError).ConfigureAwait(false);
+            }
+
             return result;
         }
 

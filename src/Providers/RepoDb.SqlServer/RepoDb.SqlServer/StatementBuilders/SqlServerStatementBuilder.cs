@@ -453,54 +453,10 @@ namespace RepoDb.StatementBuilders
                 .Where(field => !string.Equals(field.Name, primaryField?.Name, StringComparison.OrdinalIgnoreCase) &&
                     !string.Equals(field.Name, identityField?.Name, StringComparison.OrdinalIgnoreCase));
 
-            // Initialize the builder
-            var builder = new QueryBuilder();
-
-            // Build the query
-            builder.Clear()
-                // MERGE T USING S
-                .Merge()
-                .TableNameFrom(tableName, DbSetting)
-                .HintsFrom(hints)
-                .As("T")
-                .Using()
-                .OpenParen()
-                .Select()
-                .ParametersAsFieldsFrom(fields, 0, DbSetting)
-                .CloseParen()
-                .As("S")
-                // QUALIFIERS
-                .On()
-                .OpenParen()
-                .WriteText(qualifiers?
-                    .Select(
-                        field => field.AsJoinQualifier("S", "T", considerNulls: true, DbSetting))
-                            .Join(" AND "))
-                .CloseParen()
-                // WHEN NOT MATCHED THEN INSERT VALUES
-                .When()
-                .Not()
-                .Matched()
-                .Then()
-                .Insert()
-                .OpenParen()
-                .FieldsFrom(insertableFields, DbSetting)
-                .CloseParen()
-                .Values()
-                .OpenParen()
-                .AsAliasFieldsFrom(insertableFields, "S", DbSetting)
-                .CloseParen()
-                // WHEN MATCHED THEN UPDATE SET
-                .When()
-                .Matched()
-                .Then()
-                .Update()
-                .Set()
-                .FieldsAndAliasFieldsFrom(updateableFields, "T", "S", DbSetting);
-
             // Variables needed
             var keyColumn = GetReturnKeyColumnAsDbField(primaryField, identityField);
             string declare = null;
+            string output = null;
 
             // Set the output
             if (keyColumn != null)
@@ -512,14 +468,15 @@ namespace RepoDb.StatementBuilders
                 // any enabled triggers. Route the OUTPUT into a table variable instead of
                 // returning it directly, then SELECT it back out as a second statement.
                 declare = string.Concat("DECLARE @__RepoDb_OutputTable TABLE ( [Result] ", resultType, " ) ; ");
-
-                builder
-                    .WriteText(string.Concat("OUTPUT INSERTED.", keyColumn.Name.AsField(DbSetting),
-                        " INTO @__RepoDb_OutputTable ( [Result] )"));
+                output = string.Concat("OUTPUT INSERTED.", keyColumn.Name.AsField(DbSetting),
+                    " INTO @__RepoDb_OutputTable ( [Result] )");
             }
 
-            // End the builder
-            builder.End();
+            // Build the query
+            var builder = new QueryBuilder();
+            builder.Clear();
+            WriteMergeStatement(builder, tableName, fields, qualifiers, insertableFields, updateableFields,
+                identityField, output, 0, hints);
 
             // Get the command text
             var commandText = builder.GetString();
@@ -638,57 +595,13 @@ namespace RepoDb.StatementBuilders
             // Iterate the indexes
             for (var index = 0; index < batchSize; index++)
             {
-                // MERGE T USING S
-                builder.Merge()
-                    .TableNameFrom(tableName, DbSetting)
-                    .HintsFrom(hints)
-                    .As("T")
-                    .Using()
-                    .OpenParen()
-                    .Select()
-                    .ParametersAsFieldsFrom(fields, index, DbSetting)
-                    .CloseParen()
-                    .As("S")
-                    // QUALIFIERS
-                    .On()
-                    .OpenParen()
-                    .WriteText(qualifiers?
-                        .Select(
-                            field => field.AsJoinQualifier("S", "T", considerNulls: true, DbSetting))
-                                .Join(" AND "))
-                    .CloseParen()
-                    // WHEN NOT MATCHED THEN INSERT VALUES
-                    .When()
-                    .Not()
-                    .Matched()
-                    .Then()
-                    .Insert()
-                    .OpenParen()
-                    .FieldsFrom(insertableFields, DbSetting)
-                    .CloseParen()
-                    .Values()
-                    .OpenParen()
-                    .AsAliasFieldsFrom(insertableFields, "S", DbSetting)
-                    .CloseParen()
-                    // WHEN MATCHED THEN UPDATE SET
-                    .When()
-                    .Matched()
-                    .Then()
-                    .Update()
-                    .Set()
-                    .FieldsAndAliasFieldsFrom(updateableFields, "T", "S", DbSetting);
+                var output = keyColumn == null ? null : string.Concat(
+                    "OUTPUT INSERTED.", keyColumn.Name.AsField(DbSetting),
+                    ", ", DbSetting.ParameterPrefix, "__RepoDb_OrderColumn_", index,
+                    " INTO @__RepoDb_OutputTable ( [Result], [__RepoDb_OrderColumn] )");
 
-                // Set the output
-                if (keyColumn != null)
-                {
-                    builder.WriteText(string.Concat(
-                        "OUTPUT INSERTED.", keyColumn.Name.AsField(DbSetting),
-                        ", ", DbSetting.ParameterPrefix, "__RepoDb_OrderColumn_", index,
-                        " INTO @__RepoDb_OutputTable ( [Result], [__RepoDb_OrderColumn] )"));
-                }
-
-                // End the builder
-                builder.End();
+                WriteMergeStatement(builder, tableName, fields, qualifiers, insertableFields, updateableFields,
+                    identityField, output, index, hints);
             }
 
             // Get the command text
@@ -796,6 +709,132 @@ namespace RepoDb.StatementBuilders
         #endregion
 
         #region Helpers
+
+        /// <summary>
+        /// Writes the MERGE statement of a single row into the builder.
+        /// </summary>
+        /// <remarks>
+        /// When the identity column is a qualifier, a row that carries an identity value (neither NULL nor 0) and that
+        /// does not exist yet is inserted with that value, which requires 'SET IDENTITY_INSERT' (and hence the ALTER
+        /// permission on the table). Every other row is left to the plain statement, which lets the database generate the
+        /// identity value on insert.
+        /// </remarks>
+        private void WriteMergeStatement(QueryBuilder builder,
+            string tableName,
+            IEnumerable<Field> fields,
+            IEnumerable<Field> qualifiers,
+            IEnumerable<Field> insertableFields,
+            IEnumerable<Field> updateableFields,
+            DbField identityField,
+            string output,
+            int index,
+            string hints)
+        {
+            var identityQualifier = identityField == null ? null : qualifiers.FirstOrDefault(field =>
+                string.Equals(field.Name, identityField.Name, System.StringComparison.OrdinalIgnoreCase));
+
+            if (identityQualifier == null)
+            {
+                WriteMergeStatement(builder, tableName, fields, qualifiers, insertableFields, updateableFields, output, index, hints);
+                return;
+            }
+
+            var table = new QueryBuilder().Clear().TableNameFrom(tableName, DbSetting).GetString().Trim();
+            var identityInsertOff = string.Concat("SET IDENTITY_INSERT ", table, " OFF ;");
+
+            // The row carries an identity value and does not exist yet
+            builder
+                .WriteText(string.Concat("IF NULLIF(", identityField.Name.AsParameter(index, DbSetting),
+                    ", 0) IS NOT NULL AND NOT EXISTS"))
+                .OpenParen()
+                .Select()
+                .WriteText("1")
+                .From()
+                .OpenParen()
+                .Select()
+                .ParametersAsFieldsFrom(fields, index, DbSetting)
+                .CloseParen()
+                .As("S")
+                .WriteText("INNER JOIN")
+                .TableNameFrom(tableName, DbSetting)
+                .As("T")
+                .On()
+                .WriteText(qualifiers
+                    .Select(field => field.AsJoinQualifier("S", "T", considerNulls: true, DbSetting))
+                    .Join(" AND "))
+                .CloseParen()
+                .WriteText(string.Concat("BEGIN SET IDENTITY_INSERT ", table, " ON ; BEGIN TRY"));
+
+            WriteMergeStatement(builder, tableName, fields, qualifiers, fields, updateableFields, output, index, hints);
+
+            // 'SET IDENTITY_INSERT' belongs to the session, it must be turned off even if the statement fails
+            builder.WriteText(string.Concat("END TRY BEGIN CATCH ", identityInsertOff, " THROW ; END CATCH ; ",
+                identityInsertOff, " END ELSE"));
+
+            WriteMergeStatement(builder, tableName, fields, qualifiers, insertableFields, updateableFields, output, index, hints);
+        }
+
+        /// <summary>
+        /// Writes a MERGE statement into the builder.
+        /// </summary>
+        private void WriteMergeStatement(QueryBuilder builder,
+            string tableName,
+            IEnumerable<Field> fields,
+            IEnumerable<Field> qualifiers,
+            IEnumerable<Field> insertableFields,
+            IEnumerable<Field> updateableFields,
+            string output,
+            int index,
+            string hints)
+        {
+            // MERGE T USING S
+            builder.Merge()
+                .TableNameFrom(tableName, DbSetting)
+                .HintsFrom(hints)
+                .As("T")
+                .Using()
+                .OpenParen()
+                .Select()
+                .ParametersAsFieldsFrom(fields, index, DbSetting)
+                .CloseParen()
+                .As("S")
+                // QUALIFIERS
+                .On()
+                .OpenParen()
+                .WriteText(qualifiers
+                    .Select(field => field.AsJoinQualifier("S", "T", considerNulls: true, DbSetting))
+                    .Join(" AND "))
+                .CloseParen()
+                // WHEN NOT MATCHED THEN INSERT VALUES
+                .When()
+                .Not()
+                .Matched()
+                .Then()
+                .Insert()
+                .OpenParen()
+                .FieldsFrom(insertableFields, DbSetting)
+                .CloseParen()
+                .Values()
+                .OpenParen()
+                .AsAliasFieldsFrom(insertableFields, "S", DbSetting)
+                .CloseParen()
+                // WHEN MATCHED THEN UPDATE SET
+                .When()
+                .Matched()
+                .Then()
+                .Update()
+                .Set()
+                .FieldsAndAliasFieldsFrom(updateableFields, "T", "S", DbSetting);
+
+            // Set the output
+            if (output != null)
+            {
+                builder.WriteText(output);
+            }
+
+            // End the statement
+            builder.End();
+        }
 
         /// <summary>
         /// Gets the database type that the returned key is converted to, and that holds it in the OUTPUT table.

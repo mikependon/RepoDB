@@ -25,6 +25,24 @@ namespace RepoDb.Oracle.UnitTests
                 .UseOracle();
         }
 
+        /// <summary>
+        /// Adds the branch that inserts the value of the identity column ('Field1') to a merge that is qualified by it.
+        /// </summary>
+        private static string WithExplicitIdentity(string expected)
+        {
+            var merge = System.Text.RegularExpressions.Regex.Match(expected, @"MERGE INTO .*?(?= RETURNING)").Value;
+            var insert = merge.Replace("INSERT ( ", "INSERT ( \"Field1\", ").Replace("VALUES ( ", "VALUES ( S.\"Field1\", ");
+            var returning = " RETURNING \"Field1\" INTO l_repodb_result; ";
+
+            return expected
+                .Replace("SYS_REFCURSOR; BEGIN ", "SYS_REFCURSOR; l_repodb_count NUMBER; BEGIN ")
+                .Replace(merge + returning,
+                    "l_repodb_count := 1; IF NULLIF(:Field1, 0) IS NOT NULL THEN " +
+                    "SELECT COUNT(1) INTO l_repodb_count FROM ( SELECT :Field1 AS \"Field1\" FROM DUAL ) S INNER JOIN \"Table\" T " +
+                    "ON ( (S.\"Field1\" = T.\"Field1\" OR (S.\"Field1\" IS NULL AND T.\"Field1\" IS NULL)) ); END IF; " +
+                    $"IF l_repodb_count = 0 THEN {insert}{returning}ELSE {merge}{returning}END IF; ");
+        }
+
         #region CreateAverage
 
         [TestMethod]
@@ -1665,6 +1683,7 @@ namespace RepoDb.Oracle.UnitTests
                 $"OPEN l_repodb_cursor FOR SELECT l_repodb_result AS \"Result\" FROM DUAL; " +
                 $"DBMS_SQL.RETURN_RESULT(l_repodb_cursor); " +
                 $"END;";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);
@@ -1897,6 +1916,7 @@ namespace RepoDb.Oracle.UnitTests
                 $"OPEN l_repodb_cursor FOR SELECT l_repodb_result AS \"Result\" FROM DUAL; " +
                 $"DBMS_SQL.RETURN_RESULT(l_repodb_cursor); " +
                 $"END;";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);

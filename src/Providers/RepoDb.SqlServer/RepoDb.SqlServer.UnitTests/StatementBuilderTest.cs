@@ -26,6 +26,24 @@ namespace RepoDb.SqlServer.Tests.UnitTests
                 .UseSqlServer();
         }
 
+        /// <summary>
+        /// Wraps every MERGE statement whose identity column ('Field1') is a qualifier with the branch that inserts its value.
+        /// </summary>
+        private static string WithExplicitIdentity(string expected) =>
+            System.Text.RegularExpressions.Regex.Replace(expected, @"MERGE \[Table\].*?;", match =>
+            {
+                var merge = match.Value;
+                var source = System.Text.RegularExpressions.Regex.Match(merge, @"USING \( (.*?) \) AS S ON").Groups[1].Value;
+                var join = System.Text.RegularExpressions.Regex.Match(merge, @"AS S ON \( (.*?) \) WHEN NOT MATCHED").Groups[1].Value;
+                var parameter = System.Text.RegularExpressions.Regex.Match(source, @"(@\w+) AS \[Field1\]").Groups[1].Value;
+                var insert = merge.Replace("INSERT ( ", "INSERT ( [Field1], ").Replace("VALUES ( ", "VALUES ( S.[Field1], ");
+
+                return $"IF NULLIF({parameter}, 0) IS NOT NULL AND NOT EXISTS ( SELECT 1 FROM ( {source} ) AS S INNER JOIN [Table] AS T ON {join} ) " +
+                    $"BEGIN SET IDENTITY_INSERT [Table] ON ; BEGIN TRY {insert} " +
+                    "END TRY BEGIN CATCH SET IDENTITY_INSERT [Table] OFF ; THROW ; END CATCH ; SET IDENTITY_INSERT [Table] OFF ; END " +
+                    $"ELSE {merge}";
+            });
+
         #region CreateBatchQuery
 
         [TestMethod]
@@ -1144,6 +1162,7 @@ namespace RepoDb.SqlServer.Tests.UnitTests
                 $"OUTPUT INSERTED.[Field1], @__RepoDb_OrderColumn_0 INTO @__RepoDb_OutputTable ( [Result], [__RepoDb_OrderColumn] ) ; " +
                 $"SELECT [Result], [__RepoDb_OrderColumn] FROM @__RepoDb_OutputTable ORDER BY [__RepoDb_OrderColumn] ;";
             expected = $"DECLARE @__RepoDb_OutputTable TABLE ( [Result] INT, [__RepoDb_OrderColumn] INT ) ; {expected}";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);
@@ -1212,6 +1231,7 @@ namespace RepoDb.SqlServer.Tests.UnitTests
                 $"OUTPUT INSERTED.[Field1], @__RepoDb_OrderColumn_0 INTO @__RepoDb_OutputTable ( [Result], [__RepoDb_OrderColumn] ) ; " +
                 $"SELECT [Result], [__RepoDb_OrderColumn] FROM @__RepoDb_OutputTable ORDER BY [__RepoDb_OrderColumn] ;";
             expected = $"DECLARE @__RepoDb_OutputTable TABLE ( [Result] INT, [__RepoDb_OrderColumn] INT ) ; {expected}";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);
@@ -1365,6 +1385,7 @@ namespace RepoDb.SqlServer.Tests.UnitTests
                 $"UPDATE SET T.[Field2] = S.[Field2], T.[Field3] = S.[Field3] " +
                 $"OUTPUT INSERTED.[Field1], @__RepoDb_OrderColumn_2 INTO @__RepoDb_OutputTable ( [Result], [__RepoDb_OrderColumn] ) ; " +
                 $"SELECT [Result], [__RepoDb_OrderColumn] FROM @__RepoDb_OutputTable ORDER BY [__RepoDb_OrderColumn] ;";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);
@@ -1449,6 +1470,7 @@ namespace RepoDb.SqlServer.Tests.UnitTests
                 $"UPDATE SET T.[Field2] = S.[Field2], T.[Field3] = S.[Field3] " +
                 $"OUTPUT INSERTED.[Field1], @__RepoDb_OrderColumn_2 INTO @__RepoDb_OutputTable ( [Result], [__RepoDb_OrderColumn] ) ; " +
                 $"SELECT [Result], [__RepoDb_OrderColumn] FROM @__RepoDb_OutputTable ORDER BY [__RepoDb_OrderColumn] ;";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);
@@ -1777,6 +1799,7 @@ namespace RepoDb.SqlServer.Tests.UnitTests
                 $"OUTPUT INSERTED.[Field1] INTO @__RepoDb_OutputTable ( [Result] ) ; " +
                 $"SELECT [Result] FROM @__RepoDb_OutputTable ;";
             expected = $"DECLARE @__RepoDb_OutputTable TABLE ( [Result] INT ) ; {expected}";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);
@@ -1843,6 +1866,7 @@ namespace RepoDb.SqlServer.Tests.UnitTests
                 $"OUTPUT INSERTED.[Field1] INTO @__RepoDb_OutputTable ( [Result] ) ; " +
                 $"SELECT [Result] FROM @__RepoDb_OutputTable ;";
             expected = $"DECLARE @__RepoDb_OutputTable TABLE ( [Result] INT ) ; {expected}";
+            expected = WithExplicitIdentity(expected);
 
             // Assert
             Assert.AreEqual(expected, actual, StringComparer.Ordinal);

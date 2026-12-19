@@ -128,6 +128,13 @@ namespace RepoDb.DbSettings
         public bool IsUseUpsert { get; protected set; }
 
         /// <summary>
+        /// Gets a value that indicates whether an explicit value can be inserted into an identity column. It is only used
+        /// when <see cref="IsUseUpsert"/> is true: a new row that carries an identity value (neither null nor 0) is then
+        /// inserted with that value, if the identity column is one of the qualifiers of the merge operation.
+        /// </summary>
+        public bool IsExplicitIdentitySupported { get; protected set; }
+
+        /// <summary>
         /// Gets a value that indicates whether <see cref="System.Data.IDataParameter.DbType"/> must be assigned
         /// an (inferred, if not explicitly given) value before <see cref="System.Data.IDataParameter.Value"/> is
         /// set.
@@ -239,6 +246,9 @@ namespace RepoDb.DbSettings
 
             // IsUseUpsert
             hashCode = HashCode.Combine(hashCode, IsUseUpsert);
+
+            // IsExplicitIdentitySupported
+            hashCode = HashCode.Combine(hashCode, IsExplicitIdentitySupported);
 
             // RequiresDbTypeBeforeValue
             hashCode = HashCode.Combine(hashCode, RequiresDbTypeBeforeValue);

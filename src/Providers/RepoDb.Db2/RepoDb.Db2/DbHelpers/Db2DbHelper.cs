@@ -52,6 +52,14 @@ namespace RepoDb.DbHelpers
 
         #region Helpers
 
+        private static DbField Register(DbField dbField,
+            bool isAlwaysGenerated)
+        {
+            // Db2 rejects a statement that inserts into a 'GENERATED ALWAYS' column even if it never runs
+            dbField.IsGeneratedAlways = isAlwaysGenerated;
+            return dbField;
+        }
+
         /// <summary>
         ///
         /// </summary>
@@ -68,6 +76,7 @@ namespace RepoDb.DbHelpers
                     , CASE WHEN TYPENAME IN ('DECIMAL', 'NUMERIC') THEN LENGTH ELSE NULL END AS Precision
                     , SCALE AS Scale
                     , CASE WHEN ""DEFAULT"" IS NOT NULL THEN 1 ELSE 0 END AS HasDefaultValue
+                    , CASE WHEN IDENTITY = 'Y' AND GENERATED = 'A' THEN 1 ELSE 0 END AS IsAlwaysGenerated
                 FROM SYSCAT.COLUMNS
                 WHERE TABSCHEMA = COALESCE(:Schema, CURRENT SCHEMA)
                     AND TABNAME = :TableName
@@ -82,7 +91,7 @@ namespace RepoDb.DbHelpers
         private DbField ReaderToDbField(DbDataReader reader,
             string provider)
         {
-            return new DbField(reader.GetString(0),
+            return Register(new DbField(reader.GetString(0),
                 !reader.IsDBNull(1) && Convert.ToInt32(reader.GetValue(1), System.Globalization.CultureInfo.InvariantCulture) == 1,
                 !reader.IsDBNull(2) && Convert.ToInt32(reader.GetValue(2), System.Globalization.CultureInfo.InvariantCulture) == 1,
                 !reader.IsDBNull(3) && Convert.ToInt32(reader.GetValue(3), System.Globalization.CultureInfo.InvariantCulture) == 1,
@@ -92,7 +101,8 @@ namespace RepoDb.DbHelpers
                 reader.IsDBNull(7) ? (byte?)0 : Convert.ToByte(reader.GetValue(7), System.Globalization.CultureInfo.InvariantCulture),
                 reader.IsDBNull(4) ? "varchar" : reader.GetString(4),
                 !reader.IsDBNull(8) && Convert.ToInt32(reader.GetValue(8), System.Globalization.CultureInfo.InvariantCulture) == 1,
-                provider);
+                provider),
+                !reader.IsDBNull(9) && Convert.ToInt32(reader.GetValue(9), System.Globalization.CultureInfo.InvariantCulture) == 1);
         }
 
         /// <summary>
@@ -105,7 +115,7 @@ namespace RepoDb.DbHelpers
             string provider,
             CancellationToken cancellationToken = default)
         {
-            return new DbField(await reader.GetFieldValueAsync<string>(0, cancellationToken).ConfigureAwait(false),
+            return Register(new DbField(await reader.GetFieldValueAsync<string>(0, cancellationToken).ConfigureAwait(false),
                 !await reader.IsDBNullAsync(1, cancellationToken).ConfigureAwait(false) && Convert.ToInt32(await reader.GetFieldValueAsync<object>(1, cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture) == 1,
                 !await reader.IsDBNullAsync(2, cancellationToken).ConfigureAwait(false) && Convert.ToInt32(await reader.GetFieldValueAsync<object>(2, cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture) == 1,
                 !await reader.IsDBNullAsync(3, cancellationToken).ConfigureAwait(false) && Convert.ToInt32(await reader.GetFieldValueAsync<object>(3, cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture) == 1,
@@ -115,7 +125,8 @@ namespace RepoDb.DbHelpers
                 await reader.IsDBNullAsync(7, cancellationToken).ConfigureAwait(false) ? (byte?)0 : Convert.ToByte(await reader.GetFieldValueAsync<object>(7, cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture),
                 await reader.IsDBNullAsync(4, cancellationToken).ConfigureAwait(false) ? "varchar" : await reader.GetFieldValueAsync<string>(4, cancellationToken).ConfigureAwait(false),
                 !await reader.IsDBNullAsync(8, cancellationToken).ConfigureAwait(false) && Convert.ToInt32(await reader.GetFieldValueAsync<object>(8, cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture) == 1,
-                provider);
+                provider),
+                !await reader.IsDBNullAsync(9, cancellationToken).ConfigureAwait(false) && Convert.ToInt32(await reader.GetFieldValueAsync<object>(9, cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture) == 1);
         }
 
         #endregion

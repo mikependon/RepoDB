@@ -623,7 +623,7 @@ namespace RepoDb.CockroachDb.UnitTests
                 null,
                 new DbField("Id", true, false, false, typeof(int), null, null, null, null),
                 new DbField("Id", false, true, false, typeof(int), null, null, null, null));
-            var expected = "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id, @Name, @Address ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name, \"Address\" = @Address RETURNING CAST(\"Id\" AS INT4) AS \"Result\" ;";
+            var expected = "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( COALESCE(NULLIF(@Id, 0), nextval(pg_get_serial_sequence('\"Table\"', 'Id'))), @Name, @Address ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name, \"Address\" = @Address WHERE CASE WHEN NULLIF(@Id, 0) IS NULL THEN CAST(CAST(\"Table\".\"Id\" AS STRING) || ' is a generated identity that is already in use' AS BOOL) ELSE TRUE END RETURNING CAST(\"Id\" AS INT4) AS \"Result\" ;";
 
             // Assert
             Assert.AreEqual(expected, query, StringComparer.Ordinal);
@@ -734,9 +734,9 @@ namespace RepoDb.CockroachDb.UnitTests
                 3,
                 new DbField("Id", true, false, false, typeof(int), null, null, null, null),
                 new DbField("Id", false, true, false, typeof(int), null, null, null, null));
-            var expected = "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id, @Name, @Address ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name, \"Address\" = @Address RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_0 AS \"OrderColumn\" ; " +
-                "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id_1, @Name_1, @Address_1 ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name_1, \"Address\" = @Address_1 RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_1 AS \"OrderColumn\" ; " +
-                "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( @Id_2, @Name_2, @Address_2 ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name_2, \"Address\" = @Address_2 RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_2 AS \"OrderColumn\" ;";
+            var expected = "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( COALESCE(NULLIF(@Id, 0), nextval(pg_get_serial_sequence('\"Table\"', 'Id'))), @Name, @Address ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name, \"Address\" = @Address WHERE CASE WHEN NULLIF(@Id, 0) IS NULL THEN CAST(CAST(\"Table\".\"Id\" AS STRING) || ' is a generated identity that is already in use' AS BOOL) ELSE TRUE END RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_0 AS \"OrderColumn\" ; " +
+                "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( COALESCE(NULLIF(@Id_1, 0), nextval(pg_get_serial_sequence('\"Table\"', 'Id'))), @Name_1, @Address_1 ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name_1, \"Address\" = @Address_1 WHERE CASE WHEN NULLIF(@Id_1, 0) IS NULL THEN CAST(CAST(\"Table\".\"Id\" AS STRING) || ' is a generated identity that is already in use' AS BOOL) ELSE TRUE END RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_1 AS \"OrderColumn\" ; " +
+                "INSERT INTO \"Table\" ( \"Id\", \"Name\", \"Address\" ) OVERRIDING SYSTEM VALUE VALUES ( COALESCE(NULLIF(@Id_2, 0), nextval(pg_get_serial_sequence('\"Table\"', 'Id'))), @Name_2, @Address_2 ) ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = @Name_2, \"Address\" = @Address_2 WHERE CASE WHEN NULLIF(@Id_2, 0) IS NULL THEN CAST(CAST(\"Table\".\"Id\" AS STRING) || ' is a generated identity that is already in use' AS BOOL) ELSE TRUE END RETURNING CAST(\"Id\" AS INT4) AS \"Result\", @__RepoDb_OrderColumn_2 AS \"OrderColumn\" ;";
 
             // Assert
             Assert.AreEqual(expected, query, StringComparer.Ordinal);

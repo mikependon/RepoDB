@@ -76,6 +76,7 @@ namespace RepoDb.DbHelpers
                     , c.numeric_scale AS ColumnScale
                     , c.data_type AS DatabaseType
                     , (c.column_default IS NOT NULL) AS HasDefaultValue
+                    , c.column_default AS DefaultExpression
                 FROM information_schema.columns c
                 LEFT JOIN (
                     SELECT table_name, UNNEST(constraint_column_names) AS column_name, TRUE AS is_primary
@@ -107,7 +108,7 @@ namespace RepoDb.DbHelpers
         private DbField ReaderToDbField(DbDataReader reader)
         {
             var columnType = reader.GetString(4);
-            return new DbField(reader.GetString(0),
+            var dbField = new DbField(reader.GetString(0),
                 reader.GetBoolean(1),
                 reader.GetBoolean(2),
                 reader.GetBoolean(3),
@@ -118,6 +119,12 @@ namespace RepoDb.DbHelpers
                 reader.GetString(8),
                 reader.GetBoolean(9),
                 m_dbSetting.Provider);
+
+            if (dbField.IsIdentity)
+            {
+                dbField.IdentityExpression = reader.GetString(10);
+            }
+            return dbField;
         }
 
         /// <summary>
@@ -130,7 +137,7 @@ namespace RepoDb.DbHelpers
             CancellationToken cancellationToken = default)
         {
             var columnType = await reader.GetFieldValueAsync<string>(4, cancellationToken).ConfigureAwait(false);
-            return new DbField(await reader.GetFieldValueAsync<string>(0, cancellationToken).ConfigureAwait(false),
+            var dbField = new DbField(await reader.GetFieldValueAsync<string>(0, cancellationToken).ConfigureAwait(false),
                 await reader.GetFieldValueAsync<bool>(1, cancellationToken).ConfigureAwait(false),
                 await reader.GetFieldValueAsync<bool>(2, cancellationToken).ConfigureAwait(false),
                 await reader.GetFieldValueAsync<bool>(3, cancellationToken).ConfigureAwait(false),
@@ -144,6 +151,12 @@ namespace RepoDb.DbHelpers
                 await reader.GetFieldValueAsync<string>(8, cancellationToken).ConfigureAwait(false),
                 await reader.GetFieldValueAsync<bool>(9, cancellationToken).ConfigureAwait(false),
                 m_dbSetting.Provider);
+
+            if (dbField.IsIdentity)
+            {
+                dbField.IdentityExpression = await reader.GetFieldValueAsync<string>(10, cancellationToken).ConfigureAwait(false);
+            }
+            return dbField;
         }
 
         #endregion
