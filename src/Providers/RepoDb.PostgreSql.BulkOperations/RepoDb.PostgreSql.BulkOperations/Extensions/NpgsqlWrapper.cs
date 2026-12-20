@@ -127,16 +127,19 @@ namespace RepoDb
                     if (isBulkInsert == false && withPseudoTable)
                     {
                         qualifiers = qualifiers?.Any() == true ? qualifiers :
-                            dbFields?.GetPrimary().AsField().AsEnumerable();
+                            dbFields?.GetPrimary()?.AsField().AsEnumerable();
 
-                        CreatePseudoTableIndex(connection,
-                            pseudoTableName,
-                            qualifiers,
-                            bulkCopyTimeout,
-                            dbSetting,
-                            trace,
-                            traceKey,
-                            transaction);
+                        if (qualifiers != null)
+                        {
+                            CreatePseudoTableIndex(connection,
+                                pseudoTableName,
+                                qualifiers,
+                                bulkCopyTimeout,
+                                dbSetting,
+                                trace,
+                                traceKey,
+                                transaction);
+                        }
                     }
 
                     // Import
@@ -150,7 +153,7 @@ namespace RepoDb
                             bulkCopyTimeout,
                             transaction)?.AsList();
 
-                        if (identityBehavior == PostgreSqlBulkImportIdentityBehavior.ReturnIdentity)
+                        if (identityBehavior == PostgreSqlBulkImportIdentityBehavior.ReturnIdentity && dbFields?.GetIdentity() != null)
                         {
                             setIdentities?.Invoke(identityResults);
                         }
@@ -297,17 +300,20 @@ namespace RepoDb
                     if (isBulkInsert == false && withPseudoTable)
                     {
                         qualifiers = qualifiers?.Any() == true ? qualifiers :
-                            dbFields?.GetPrimary().AsField().AsEnumerable();
+                            dbFields?.GetPrimary()?.AsField().AsEnumerable();
 
-                        await CreatePseudoTableIndexAsync(connection,
-                            pseudoTableName,
-                            qualifiers,
-                            bulkCopyTimeout,
-                            dbSetting,
-                            trace,
-                            traceKey,
-                            transaction,
-                            cancellationToken).ConfigureAwait(false);
+                        if (qualifiers != null)
+                        {
+                            await CreatePseudoTableIndexAsync(connection,
+                                pseudoTableName,
+                                qualifiers,
+                                bulkCopyTimeout,
+                                dbSetting,
+                                trace,
+                                traceKey,
+                                transaction,
+                                cancellationToken).ConfigureAwait(false);
+                        }
                     }
 
                     // Import
@@ -321,7 +327,7 @@ namespace RepoDb
                             bulkCopyTimeout,
                             transaction).ConfigureAwait(false))?.AsList();
 
-                        if (identityBehavior == PostgreSqlBulkImportIdentityBehavior.ReturnIdentity)
+                        if (identityBehavior == PostgreSqlBulkImportIdentityBehavior.ReturnIdentity && dbFields?.GetIdentity() != null)
                         {
                             setIdentities?.Invoke(identityResults);
                         }

@@ -9,6 +9,7 @@
 
 using Npgsql;
 using RepoDb.Enumerations.PostgreSql;
+using RepoDb.Exceptions;
 using RepoDb.Extensions;
 using RepoDb.Interfaces;
 using RepoDb.PostgreSql.BulkOperations;
@@ -50,7 +51,8 @@ namespace RepoDb
             var identityBehavior = PostgreSqlBulkImportIdentityBehavior.KeepIdentity;
             var dbSetting = connection.GetDbSetting();
             var dbFields = DbFieldCache.Get(connection, tableName, transaction);
-            var primaryKey = dbFields.GetPrimary();
+            var primaryKey = dbFields.GetPrimary() ??
+                throw new PrimaryFieldNotFoundException($"BulkDeleteByKey needs a primary key, and the table '{tableName}' has none. Use BulkDelete with qualifiers instead.");
             var pseudoTableName = tableName;
             IEnumerable<PostgreSqlBulkInsertMapItem> mappings = null;
 
@@ -138,7 +140,8 @@ namespace RepoDb
             var identityBehavior = PostgreSqlBulkImportIdentityBehavior.KeepIdentity;
             var dbSetting = connection.GetDbSetting();
             var dbFields = await DbFieldCache.GetAsync(connection, tableName, transaction, cancellationToken).ConfigureAwait(false);
-            var primaryKey = dbFields.GetPrimary();
+            var primaryKey = dbFields.GetPrimary() ??
+                throw new PrimaryFieldNotFoundException($"BulkDeleteByKey needs a primary key, and the table '{tableName}' has none. Use BulkDelete with qualifiers instead.");
             var pseudoTableName = tableName;
             IEnumerable<PostgreSqlBulkInsertMapItem> mappings = null;
 

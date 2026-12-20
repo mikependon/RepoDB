@@ -46,7 +46,7 @@ namespace RepoDb
                 sourceTableName.GetHashCode(StringComparison.Ordinal),
                 destinationTableName.GetHashCode(StringComparison.Ordinal),
                 EnumerableGetHashCode(fields),
-                identityField.GetHashCode(),
+                identityField?.GetHashCode() ?? 0,
                 identityBehavior.GetHashCode());
 
             // Get from cache
@@ -101,6 +101,12 @@ namespace RepoDb
                     .WriteText(identityField.Name.AsQuoted(true, dbSetting))
                     .As("Identity".AsQuoted(true, dbSetting));
             }
+            else if (identityBehavior == PostgreSqlBulkImportIdentityBehavior.ReturnIdentity)
+            {
+                builder
+                    .Returning()
+                    .WriteText("-1 AS \"Index\", -1 AS \"Identity\"");
+            }
 
             // Extract the command text
             commandText = builder
@@ -142,13 +148,19 @@ namespace RepoDb
             PostgreSqlBulkImportMergeCommandType mergeCommandType,
             IDbSetting dbSetting)
         {
+            // There is no identity to return
+            if (identityField == null)
+            {
+                identityBehavior = PostgreSqlBulkImportIdentityBehavior.KeepIdentity;
+            }
+
             var key = HashCode.Combine("BinaryBulkMerge".GetHashCode(StringComparison.Ordinal),
                 HashCode.Combine(sourceTableName.GetHashCode(StringComparison.Ordinal),
                     destinationTableName.GetHashCode(StringComparison.Ordinal),
                     EnumerableGetHashCode(fields),
                     EnumerableGetHashCode(qualifiers),
-                    primaryField.GetHashCode(),
-                    identityField.GetHashCode(),
+                    primaryField?.GetHashCode() ?? 0,
+                    identityField?.GetHashCode() ?? 0,
                     identityBehavior.GetHashCode(),
                     mergeCommandType.GetHashCode()));
 
@@ -934,8 +946,8 @@ SET ""Identity"" = EXCLUDED.""Identity"";";
                 destinationTableName.GetHashCode(StringComparison.Ordinal),
                 EnumerableGetHashCode(fields),
                 EnumerableGetHashCode(qualifiers),
-                primaryField.GetHashCode(),
-                identityField.GetHashCode(),
+                primaryField?.GetHashCode() ?? 0,
+                identityField?.GetHashCode() ?? 0,
                 identityBehavior.GetHashCode());
 
             // Get from cache
@@ -1027,8 +1039,8 @@ SET ""Identity"" = EXCLUDED.""Identity"";";
                 destinationTableName.GetHashCode(StringComparison.Ordinal),
                 EnumerableGetHashCode(fields),
                 EnumerableGetHashCode(qualifiers),
-                primaryField.GetHashCode(),
-                identityField.GetHashCode(),
+                primaryField?.GetHashCode() ?? 0,
+                identityField?.GetHashCode() ?? 0,
                 identityBehavior.GetHashCode());
 
             // Get from cache
@@ -1104,7 +1116,7 @@ SET ""Identity"" = EXCLUDED.""Identity"";";
             var key = HashCode.Combine("BinaryBulkDeleteByKey".GetHashCode(StringComparison.Ordinal),
                 sourceTableName.GetHashCode(StringComparison.Ordinal),
                 destinationTableName.GetHashCode(StringComparison.Ordinal),
-                primaryField.GetHashCode());
+                primaryField?.GetHashCode() ?? 0);
 
             // Get from cache
             var commandText = LocalCommandTextCache.Get(key);

@@ -538,7 +538,7 @@ namespace RepoDb
             IEnumerable<IdentityResult> identityResults,
             IDbSetting dbSetting)
         {
-            var identityField = dbFields?.GetIdentity().AsField();
+            var identityField = dbFields?.GetIdentity()?.AsField();
 
             if (identityField == null)
             {
@@ -569,7 +569,7 @@ namespace RepoDb
             IEnumerable<IdentityResult> identityResults,
             IDbSetting dbSetting)
         {
-            var identityField = dbFields?.GetIdentity().AsField();
+            var identityField = dbFields?.GetIdentity()?.AsField();
             if (identityField == null)
             {
                 return;
