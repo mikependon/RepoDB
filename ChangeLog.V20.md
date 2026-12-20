@@ -1,5 +1,30 @@
 # RepoDB 2.0 - Change Log
 
+## [2026-12-20] Data.Core: streaming file readers, XML attributes and a public value converter
+
+Packages: RepoDb.Data.Core
+
+### Behavior change
+
+`ImportDataFromXml` and `ImportDataFromXmlAsync` now read the attributes of a row element as columns. Before, they were ignored.
+
+- An attribute that matches a table column is loaded. With `KeepIdentity` (the default), an identity attribute is kept.
+- An attribute wins over a child element of the same name.
+- Namespace declarations and `xsi` attributes are left out.
+
+### New
+
+- `ReadDataFromCsv`, `ReadDataFromJson`, `ReadDataFromXml` and `ReadColumnsFrom*`, with `Async` versions, as `IDbConnection` extensions.
+  The readers take `dataInterceptors` and `progressCallback`.
+- `ReadProgress` and `DataValueConverter`.
+- In `ReadDataFromCsv`, a repeated header name gets a number suffix (`Name_2`).
+- In `ReadDataFromJson`, only an object with exactly `type` and `value` is replaced by its value.
+
+### Not covered
+
+- `ImportDataFromCsv` still keeps only the last value of a repeated header.
+- `ImportDataFromJson` still replaces any object that has a `value` property.
+
 ## [2026-12-19] Merge and MergeAll: the identity value of a new row is kept when the identity column is a qualifier
 
 Packages: RepoDb, RepoDb.SqlServer, RepoDb.Oracle, RepoDb.Db2, RepoDb.PostgreSql, RepoDb.EnterpriseDb,

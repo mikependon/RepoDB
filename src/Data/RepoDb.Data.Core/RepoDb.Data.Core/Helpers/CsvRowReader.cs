@@ -1,4 +1,4 @@
-#region Copyright Attributions
+﻿#region Copyright Attributions
 
 // Copyright (c) 2026 Michael Camara Pendon.
 // Licensed under the Apache License, Version 2.0.
@@ -29,6 +29,7 @@ namespace RepoDb.Data.Helpers
         private readonly StreamReader _reader;
         private readonly char _separator;
         private readonly char[] _chars = new char[4096];
+        private readonly bool _renameRepeatedNames;
         private readonly StringBuilder _field = new StringBuilder();
         private readonly List<string> _fields = new List<string>();
         private int _position;
@@ -49,9 +50,12 @@ namespace RepoDb.Data.Helpers
         /// </summary>
         /// <param name="path">The path of the file.</param>
         /// <param name="separator">The character that separates the fields.</param>
+        /// <param name="renameRepeatedNames">Whether a repeated name of the header gets a number suffix, so its values are kept.</param>
         public CsvRowReader(string path,
-            char separator)
+            char separator,
+            bool renameRepeatedNames = false)
         {
+            _renameRepeatedNames = renameRepeatedNames;
             _separator = separator;
             _stream = new FileStream(path,
                 FileMode.Open,
@@ -88,7 +92,7 @@ namespace RepoDb.Data.Helpers
         {
             if (_header == null)
             {
-                _header = Validated(ReadRecord());
+                _header = Renamed(Validated(ReadRecord()));
             }
 
             return _header;
@@ -105,7 +109,7 @@ namespace RepoDb.Data.Helpers
         {
             if (_header == null)
             {
-                _header = Validated(await ReadRecordAsync(cancellationToken).ConfigureAwait(false));
+                _header = Renamed(Validated(await ReadRecordAsync(cancellationToken).ConfigureAwait(false)));
             }
 
             return _header;
@@ -210,6 +214,14 @@ namespace RepoDb.Data.Helpers
 
             return record;
         }
+
+        /// <summary>
+        /// Renames the repeated names of the header, if asked to.
+        /// </summary>
+        /// <param name="header">The header of the file.</param>
+        /// <returns>The header.</returns>
+        private string[] Renamed(string[] header) =>
+            _renameRepeatedNames ? CsvHeader.Unique(header) : header;
 
         /// <summary>
         /// Gets the values of the columns of a row.

@@ -169,7 +169,7 @@ namespace RepoDb.Data.Core.UnitTests.Extensions
         }
 
         [TestMethod]
-        public void TestImportDataFromXmlIgnoresTheAttributes()
+        public void TestImportDataFromXmlPrefersTheAttributeOverTheElement()
         {
             // Setup
             var path = Write("<rows><row Id=\"9\" Extra=\"x\"><Id>1</Id><Name>A</Name></row></rows>");
@@ -180,8 +180,8 @@ namespace RepoDb.Data.Core.UnitTests.Extensions
 
             // Assert
             var values = Inserts(destination).Single().Parameters.Values.ToArray();
-            Assert.IsTrue(values.Contains(1));
-            Assert.IsFalse(values.Contains(9));
+            Assert.IsTrue(values.Contains(9));
+            Assert.IsFalse(values.Contains(1));
         }
 
         [TestMethod]

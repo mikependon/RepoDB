@@ -1,4 +1,4 @@
-#region Copyright Attributions
+﻿#region Copyright Attributions
 
 // Copyright (c) 2026 Michael Camara Pendon.
 // Licensed under the Apache License, Version 2.0.
@@ -18,7 +18,8 @@ namespace RepoDb.Data.Helpers
 {
     /// <summary>
     /// Reads the rows of an XML file forward only, without loading the file in memory: each child element of the root element is a row, and each child element of a row is a
-    /// column (its name is the name of the column and its text is the value). The attributes are not columns. A self-closing element (<c>&lt;Name /&gt;</c>) is a <c>null</c> value, an element that has no content between its start and end tags (<c>&lt;Name&gt; &lt;/Name&gt;</c>) is an empty text (the value is converted to <c>null</c> when the column is not a text), and an element that has
+    /// column (its name is the name of the column and its text is the value). The attributes of a row are columns too, and an attribute wins over a child element of the same name
+    /// (the namespace declarations and the <c>xsi</c> attributes are left out). A self-closing element (<c>&lt;Name /&gt;</c>) is a <c>null</c> value, an element that has no content between its start and end tags (<c>&lt;Name&gt; &lt;/Name&gt;</c>) is an empty text (the value is converted to <c>null</c> when the column is not a text), and an element that has
     /// child elements has the XML of its content as the value.
     /// </summary>
     internal sealed class XmlRowReader : IImportRowReader
@@ -126,7 +127,8 @@ namespace RepoDb.Data.Helpers
                 }
 
                 _rowNumber++;
-                var cells = new List<KeyValuePair<string, string>>();
+                var cells = ReadAttributes();
+                var attributes = GetNames(cells);
                 using (var row = _reader.ReadSubtree())
                 {
                     row.Read();
@@ -136,9 +138,10 @@ namespace RepoDb.Data.Helpers
                         {
                             if (row.NodeType == XmlNodeType.Element && row.Depth == 1)
                             {
-                                var name = XmlConvert.DecodeName(row.LocalName);
-                                cells.Add(new KeyValuePair<string, string>(name,
-                                    ReadCell(row)));
+                                AddElement(cells,
+                                    attributes,
+                                    XmlConvert.DecodeName(row.LocalName),
+                                    ReadCell(row));
                             }
                         }
                     }
@@ -168,7 +171,8 @@ namespace RepoDb.Data.Helpers
                 }
 
                 _rowNumber++;
-                var cells = new List<KeyValuePair<string, string>>();
+                var cells = ReadAttributes();
+                var attributes = GetNames(cells);
                 using (var row = _reader.ReadSubtree())
                 {
                     await row.ReadAsync().ConfigureAwait(false);
@@ -178,10 +182,11 @@ namespace RepoDb.Data.Helpers
                         {
                             if (row.NodeType == XmlNodeType.Element && row.Depth == 1)
                             {
-                                var name = XmlConvert.DecodeName(row.LocalName);
-                                cells.Add(new KeyValuePair<string, string>(name,
+                                AddElement(cells,
+                                    attributes,
+                                    XmlConvert.DecodeName(row.LocalName),
                                     await ReadCellAsync(row,
-                                        cancellationToken).ConfigureAwait(false)));
+                                        cancellationToken).ConfigureAwait(false));
                             }
                         }
                     }
@@ -258,6 +263,69 @@ namespace RepoDb.Data.Helpers
         #endregion
 
         #region Private Methods
+
+        /// <summary>
+        /// Reads the attributes of the row that the reader is on, as cells.
+        /// </summary>
+        /// <returns>The cells of the attributes.</returns>
+        private List<KeyValuePair<string, string>> ReadAttributes()
+        {
+            var cells = new List<KeyValuePair<string, string>>();
+            while (_reader.MoveToNextAttribute())
+            {
+                if (IsColumn(_reader.NamespaceURI))
+                {
+                    cells.Add(new KeyValuePair<string, string>(XmlConvert.DecodeName(_reader.LocalName),
+                        _reader.Value));
+                }
+            }
+
+            _reader.MoveToElement();
+            return cells;
+        }
+
+        /// <summary>
+        /// Checks whether an attribute is a column: it is not a namespace declaration or an <c>xsi</c> attribute.
+        /// </summary>
+        /// <param name="namespaceUri">The namespace of the attribute.</param>
+        /// <returns><c>true</c> if the attribute is a column.</returns>
+        private static bool IsColumn(string namespaceUri) =>
+            namespaceUri != "http://www.w3.org/2000/xmlns/" && namespaceUri != "http://www.w3.org/2001/XMLSchema-instance";
+
+        /// <summary>
+        /// Gets the names of the cells (the case is ignored).
+        /// </summary>
+        /// <param name="cells">The cells.</param>
+        /// <returns>The names.</returns>
+        private static HashSet<string> GetNames(IList<KeyValuePair<string, string>> cells)
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var cell in cells)
+            {
+                names.Add(cell.Key);
+            }
+
+            return names;
+        }
+
+        /// <summary>
+        /// Adds the cell of a child element, unless an attribute has its name.
+        /// </summary>
+        /// <param name="cells">The cells of the row.</param>
+        /// <param name="attributes">The names of the attributes.</param>
+        /// <param name="name">The name of the element.</param>
+        /// <param name="value">The value of the element.</param>
+        private static void AddElement(IList<KeyValuePair<string, string>> cells,
+            ISet<string> attributes,
+            string name,
+            string value)
+        {
+            if (!attributes.Contains(name))
+            {
+                cells.Add(new KeyValuePair<string, string>(name,
+                    value));
+            }
+        }
 
         /// <summary>
         /// Moves to the start of the next row (a child element of the root element).
