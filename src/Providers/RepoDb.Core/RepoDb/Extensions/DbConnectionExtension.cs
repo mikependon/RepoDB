@@ -4794,6 +4794,10 @@ isDisposeConnection: false,
             {
                 return null;
             }
+            if (obj is QueryGroup queryGroup)
+            {
+                return queryGroup;
+            }
             var type = obj.GetType();
             if (TypeCache.Get(type).IsClassType())
             {
