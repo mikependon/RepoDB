@@ -10,6 +10,7 @@
 using System.Diagnostics.CodeAnalysis;
 using RepoDb.Exceptions;
 using RepoDb.Extensions;
+using RepoDb.Extensions.QueryFields;
 using RepoDb.Interfaces;
 using RepoDb.Requests;
 using System;
@@ -40,6 +41,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var statementBuilder = EnsureStatementBuilder(request.Connection, request.StatementBuilder);
                 commandText = statementBuilder.CreateAverage(request.Name,
                     request.Field,
@@ -85,6 +90,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var fields = GetTargetFields(request.Connection,
                     request.Name,
                     request.Fields,
@@ -110,6 +119,11 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                await ValidateWhereFieldsAsync(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction,
+                    cancellationToken).ConfigureAwait(false);
                 var fields = await GetTargetFieldsAsync(request.Connection,
                     request.Name,
                     request.Fields,
@@ -158,6 +172,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var statementBuilder = EnsureStatementBuilder(request.Connection, request.StatementBuilder);
                 commandText = statementBuilder.CreateCount(request.Name,
                     request.Where,
@@ -201,6 +219,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var statementBuilder = EnsureStatementBuilder(request.Connection, request.StatementBuilder);
                 commandText = statementBuilder.CreateDelete(request.Name,
                     request.Where,
@@ -244,6 +266,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var statementBuilder = EnsureStatementBuilder(request.Connection, request.StatementBuilder);
                 commandText = statementBuilder.CreateExists(request.Name,
                     request.Where,
@@ -407,6 +433,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var statementBuilder = EnsureStatementBuilder(request.Connection, request.StatementBuilder);
                 commandText = statementBuilder.CreateMax(request.Name,
                     request.Field,
@@ -595,6 +625,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var statementBuilder = EnsureStatementBuilder(request.Connection, request.StatementBuilder);
                 commandText = statementBuilder.CreateMin(request.Name,
                     request.Field,
@@ -640,6 +674,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var fields = GetTargetFields(request.Connection,
                     request.Name,
                     request.Fields,
@@ -665,6 +703,11 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                await ValidateWhereFieldsAsync(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction,
+                    cancellationToken).ConfigureAwait(false);
                 var fields = await GetTargetFieldsAsync(request.Connection,
                     request.Name,
                     request.Fields,
@@ -782,6 +825,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var fields = GetTargetFields(request.Connection,
                     request.Name,
                     request.Fields,
@@ -807,6 +854,11 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                await ValidateWhereFieldsAsync(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction,
+                    cancellationToken).ConfigureAwait(false);
                 var fields = await GetTargetFieldsAsync(request.Connection,
                     request.Name,
                     request.Fields,
@@ -854,6 +906,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var fields = GetTargetFields(request.Connection,
                     request.Name,
                     request.Fields,
@@ -879,6 +935,11 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                await ValidateWhereFieldsAsync(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction,
+                    cancellationToken).ConfigureAwait(false);
                 var fields = await GetTargetFieldsAsync(request.Connection,
                     request.Name,
                     request.Fields,
@@ -928,6 +989,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var statementBuilder = EnsureStatementBuilder(request.Connection, request.StatementBuilder);
                 commandText = statementBuilder.CreateSum(request.Name,
                     request.Field,
@@ -993,6 +1058,10 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                ValidateWhereFields(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction);
                 var fields = GetTargetFields(request.Connection,
                     request.Name,
                     request.Fields,
@@ -1016,6 +1085,11 @@ namespace RepoDb
         {
             if (!cache.TryGetValue(request, out var commandText))
             {
+                await ValidateWhereFieldsAsync(request.Connection,
+                    request.Name,
+                    request.Where,
+                    request.Transaction,
+                    cancellationToken).ConfigureAwait(false);
                 var fields = await GetTargetFieldsAsync(request.Connection,
                     request.Name,
                     request.Fields,
@@ -1149,6 +1223,77 @@ namespace RepoDb
         public static void Flush()
         {
             cache.Clear();
+        }
+
+        /// <summary>
+        /// Validates that the fields of the <see cref="QueryGroup"/> are present in the actual table, so that a field name that is
+        /// not a column of the table (i.e.: coming from an untrusted input) never reaches the generated SQL statement.
+        /// </summary>
+        /// <param name="connection"></param>
+        /// <param name="tableName"></param>
+        /// <param name="where"></param>
+        /// <param name="transaction"></param>
+        private static void ValidateWhereFields(IDbConnection connection,
+            string tableName,
+            QueryGroup where,
+            IDbTransaction transaction)
+        {
+            if (where is null)
+            {
+                return;
+            }
+            var dbFields = DbFieldCache.Get(connection, tableName, transaction);
+            ValidateWhereFieldsInternal(where, dbFields, connection.GetDbSetting());
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="connection"></param>
+        /// <param name="tableName"></param>
+        /// <param name="where"></param>
+        /// <param name="transaction"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        private static async Task ValidateWhereFieldsAsync(IDbConnection connection,
+            string tableName,
+            QueryGroup where,
+            IDbTransaction transaction,
+            CancellationToken cancellationToken = default)
+        {
+            if (where is null)
+            {
+                return;
+            }
+            var dbFields = await DbFieldCache.GetAsync(connection, tableName, transaction, cancellationToken).ConfigureAwait(false);
+            ValidateWhereFieldsInternal(where, dbFields, connection.GetDbSetting());
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="where"></param>
+        /// <param name="dbFields"></param>
+        /// <param name="dbSetting"></param>
+        internal static void ValidateWhereFieldsInternal(QueryGroup where,
+            DbFieldCollection dbFields,
+            IDbSetting dbSetting)
+        {
+            if (where is null || dbFields?.IsEmpty() != false)
+            {
+                return;
+            }
+            var unmatchesFields = where
+                .GetFields(traverse: true)?
+                .Where(qf => qf is not LiteralQueryField &&
+                    dbFields.GetByUnquotedName(qf.Field.Name.AsUnquoted(trim: true, dbSetting)) == null)
+                .Select(qf => qf.Field.Name)
+                .Distinct()
+                .ToList();
+            if (unmatchesFields?.Count > 0)
+            {
+                throw new MissingFieldsException($"The where fields '{unmatchesFields.Join(", ")}' are not present from the actual table.");
+            }
         }
 
         /// <summary>

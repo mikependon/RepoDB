@@ -161,5 +161,49 @@ namespace RepoDb.Firebird.UnitTests
         }
 
         #endregion
+
+        #region Injection (GHSA-jh44-px84-vfc5)
+
+        [TestMethod]
+        public void TestFirebirdQuotationForHostileFieldNameEscapesClosingQuote()
+        {
+            // Setup
+            var setting = DbSettingMapper.Get<FbConnection>();
+
+            // Act
+            var result = "Status\" IS NULL OR 1=1 OR \"Status".AsQuoted(true, true, setting);
+
+            // Assert
+            Assert.AreEqual("\"Status\"\" IS NULL OR 1=1 OR \"\"Status\"", result, StringComparer.Ordinal);
+        }
+
+        [TestMethod]
+        public void TestFirebirdQuotationForHostileFieldNameAsField()
+        {
+            // Setup
+            var setting = DbSettingMapper.Get<FbConnection>();
+
+            // Act
+            var result = "Status\" IS NULL OR 1=1 OR \"Status".AsField(setting);
+
+            // Assert
+            Assert.AreEqual("\"Status\"\" IS NULL OR 1=1 OR \"\"Status\"", result, StringComparer.Ordinal);
+        }
+
+        [TestMethod]
+        public void TestFirebirdQuotationForHostileFieldNameInQueryField()
+        {
+            // Setup
+            var setting = DbSettingMapper.Get<FbConnection>();
+            var queryField = new QueryField("Status\" IS NULL OR 1=1 OR \"Status", "x");
+
+            // Act
+            var result = queryField.GetString(0, setting);
+
+            // Assert
+            Assert.IsTrue(result.StartsWith("\"Status\"\" IS NULL OR 1=1 OR \"\"Status\" = ", StringComparison.Ordinal), result);
+        }
+
+        #endregion
     }
 }
