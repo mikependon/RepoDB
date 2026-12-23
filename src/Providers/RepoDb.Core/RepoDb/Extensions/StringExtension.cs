@@ -291,15 +291,31 @@ namespace RepoDb.Extensions
         private static string AsQuotedInternal(this string value,
             IDbSetting dbSetting)
         {
-            if (!value.StartsWith(dbSetting.OpeningQuote, StringComparison.OrdinalIgnoreCase))
+            var opening = dbSetting.OpeningQuote ?? string.Empty;
+            var closing = dbSetting.ClosingQuote ?? string.Empty;
+            if (closing.Length == 0)
             {
-                value = string.Concat(dbSetting.OpeningQuote, value);
+                return string.Concat(opening, value);
             }
-            if (!value.EndsWith(dbSetting.ClosingQuote, StringComparison.OrdinalIgnoreCase))
+
+            // An enclosing pair of quotes means that the caller has quoted the name already.
+            if (value.Length >= opening.Length + closing.Length &&
+                value.StartsWith(opening, StringComparison.Ordinal) &&
+                value.EndsWith(closing, StringComparison.Ordinal))
             {
-                value = string.Concat(value, dbSetting.ClosingQuote);
+                var inner = value.Substring(opening.Length, value.Length - opening.Length - closing.Length);
+
+                // Already a single, properly escaped identifier (every embedded closing quote is doubled).
+                if (inner.Replace(string.Concat(closing, closing), string.Empty)
+                    .IndexOf(closing, StringComparison.Ordinal) < 0)
+                {
+                    return value;
+                }
+                value = inner;
             }
-            return value;
+
+            // Escape every embedded closing quote so the result is always exactly one identifier.
+            return string.Concat(opening, value.Replace(closing, string.Concat(closing, closing)), closing);
         }
 
         /// <summary>
