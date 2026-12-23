@@ -161,5 +161,49 @@ namespace RepoDb.MariaDb.UnitTests
         }
 
         #endregion
+
+        #region Injection (GHSA-jh44-px84-vfc5)
+
+        [TestMethod]
+        public void TestMariaDbQuotationForHostileFieldNameEscapesClosingQuote()
+        {
+            // Setup
+            var setting = DbSettingMapper.Get<MariaDbConnection>();
+
+            // Act
+            var result = "Status` IS NULL OR 1=1 OR `Status".AsQuoted(true, true, setting);
+
+            // Assert
+            Assert.AreEqual("`Status`` IS NULL OR 1=1 OR ``Status`", result, StringComparer.Ordinal);
+        }
+
+        [TestMethod]
+        public void TestMariaDbQuotationForHostileFieldNameAsField()
+        {
+            // Setup
+            var setting = DbSettingMapper.Get<MariaDbConnection>();
+
+            // Act
+            var result = "Status` IS NULL OR 1=1 OR `Status".AsField(setting);
+
+            // Assert
+            Assert.AreEqual("`Status`` IS NULL OR 1=1 OR ``Status`", result, StringComparer.Ordinal);
+        }
+
+        [TestMethod]
+        public void TestMariaDbQuotationForHostileFieldNameInQueryField()
+        {
+            // Setup
+            var setting = DbSettingMapper.Get<MariaDbConnection>();
+            var queryField = new QueryField("Status` IS NULL OR 1=1 OR `Status", "x");
+
+            // Act
+            var result = queryField.GetString(0, setting);
+
+            // Assert
+            Assert.IsTrue(result.StartsWith("`Status`` IS NULL OR 1=1 OR ``Status` = ", StringComparison.Ordinal), result);
+        }
+
+        #endregion
     }
 }
