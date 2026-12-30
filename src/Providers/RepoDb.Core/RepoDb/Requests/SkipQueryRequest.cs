@@ -172,6 +172,22 @@ namespace RepoDb.Requests
             return (this.hashCode = computedHashCode).Value;
         }
 
+        /// <summary>
+        /// Compares the arguments of the operation against the ones of the given <see cref="SkipQueryRequest"/> object.
+        /// </summary>
+        /// <param name="other">The request to be compared to the current request.</param>
+        /// <returns>True if the arguments are equal.</returns>
+        protected override bool EqualsArguments(BaseRequest other)
+        {
+            var request = (SkipQueryRequest)other;
+            return SequenceEquals(Fields, request.Fields) &&
+                Equals(Where, request.Where) &&
+                SequenceEquals(OrderBy, request.OrderBy) &&
+                Skip == request.Skip &&
+                RowsPerBatch == request.RowsPerBatch &&
+                string.Equals(Hints, request.Hints, StringComparison.Ordinal);
+        }
+
         #endregion
     }
 }
