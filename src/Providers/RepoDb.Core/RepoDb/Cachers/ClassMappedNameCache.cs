@@ -20,7 +20,7 @@ namespace RepoDb
     /// </summary>
     public static class ClassMappedNameCache
     {
-        private static readonly ConcurrentDictionary<int, string> cache = new();
+        private static readonly ConcurrentDictionary<TypeKey, string> cache = new();
         private static IResolver<Type, string> resolver = new ClassMappedNameResolver();
 
         #region Methods
@@ -46,7 +46,7 @@ namespace RepoDb
             ThrowNullReferenceException(entityType, "EntityType");
 
             // Variables
-            var key = GenerateHashCode(entityType);
+            var key = GenerateKey(entityType);
 
             // Try get the value
             if (!cache.TryGetValue(key, out var result))
@@ -72,13 +72,13 @@ namespace RepoDb
         }
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="type">The type of the data entity.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type type)
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type type)
         {
-            return TypeExtension.GenerateHashCode(type);
+            return TypeExtension.GenerateKey(type);
         }
 
         /// <summary>

@@ -23,7 +23,7 @@ namespace RepoDb
     {
         #region Privates
 
-        private static readonly ConcurrentDictionary<int, object> maps = new();
+        private static readonly ConcurrentDictionary<TypeKey, object> maps = new();
 
         #endregion
 
@@ -91,7 +91,7 @@ namespace RepoDb
             Guard(classHandlerType);
 
             // Variables for cache
-            var key = GenerateHashCode(type);
+            var key = GenerateKey(type);
 
             // Try get the mappings
             if (maps.TryGetValue(key, out var value))
@@ -138,7 +138,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(type, "type");
 
             // get the value
-            maps.TryGetValue(GenerateHashCode(type), out var value);
+            maps.TryGetValue(GenerateKey(type), out var value);
 
             // Check the result
             return value switch
@@ -174,7 +174,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(type, "type");
 
             // Variables for cache
-            var key = GenerateHashCode(type);
+            var key = GenerateKey(type);
 
             // Try get the value
             maps.TryRemove(key, out var _);
@@ -197,13 +197,13 @@ namespace RepoDb
         #region Helpers
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="type">The type of the data entity.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type type)
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type type)
         {
-            return TypeExtension.GenerateHashCode(type);
+            return TypeExtension.GenerateKey(type);
         }
 
         /// <summary>
