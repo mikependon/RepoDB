@@ -1,4 +1,4 @@
-#region Copyright Attributions
+﻿#region Copyright Attributions
 
 // Copyright (c) 2019 Michael Camara Pendon.
 // Portions copyright their respective RepoDB contributors.
@@ -21,7 +21,7 @@ namespace RepoDb
     /// </summary>
     public static class DbFieldCache
     {
-        private static readonly ConcurrentDictionary<long, DbFieldCollection> cache = new();
+        private static readonly ConcurrentDictionary<(Type, string, string, string), DbFieldCollection> cache = new();
 
         #region Helpers
 
@@ -31,6 +31,24 @@ namespace RepoDb
         public static void Flush()
         {
             cache.Clear();
+        }
+
+        /// <summary>
+        /// Generates the key of the cache: the type of the connection, the database, the connection string and the table name.
+        /// The database name isolates the tables of the databases of the same server, but it is not enough: some providers
+        /// (i.e.: Oracle, Db2) isolate the tables by the user or the current schema of the connection. Note that the ConnectionString
+        /// of some connections changes once opened (the password is removed), which only caches the fields once more.
+        /// </summary>
+        /// <param name="connection">The instance of the <see cref="IDbConnection"/> object.</param>
+        /// <param name="tableName">The name of the target table.</param>
+        /// <returns>The generated key.</returns>
+        internal static (Type, string, string, string) GetKey(IDbConnection connection,
+            string tableName)
+        {
+            return (connection.GetType(),
+                string.IsNullOrWhiteSpace(connection.Database) ? null : connection.Database,
+                string.IsNullOrWhiteSpace(connection.ConnectionString) ? null : connection.ConnectionString,
+                string.IsNullOrWhiteSpace(tableName) ? null : tableName);
         }
 
         /// <summary>
@@ -98,26 +116,8 @@ namespace RepoDb
             bool enableValidation)
             where TDbConnection : IDbConnection
         {
-            var type = connection.GetType();
-            var key = (long)type.GetHashCode();
+            var key = GetKey(connection, tableName);
 
-            // The database name isolates the tables of the databases of the same server
-            if (!string.IsNullOrWhiteSpace(connection.Database))
-            {
-                key = HashCode.Combine(key, StringComparer.Ordinal.GetHashCode(connection.Database));
-            }
-
-            // The database name is not enough: some providers (i.e.: Oracle, Db2) isolate the tables by the user or the current schema of the connection. Note that the ConnectionString of some connections changes once opened (the password is removed), which only caches the fields once more.
-            if (!string.IsNullOrWhiteSpace(connection.ConnectionString))
-            {
-                key = HashCode.Combine(key, StringComparer.Ordinal.GetHashCode(connection.ConnectionString));
-            }
-
-            // Add the hashcode of the table name
-            if (!string.IsNullOrWhiteSpace(tableName))
-            {
-                key = HashCode.Combine(key, StringComparer.Ordinal.GetHashCode(tableName));
-            }
 
             // Try get the value
             if (!cache.TryGetValue(key, out var result))
@@ -196,26 +196,8 @@ namespace RepoDb
             CancellationToken cancellationToken = default)
             where TDbConnection : IDbConnection
         {
-            var type = connection.GetType();
-            var key = (long)type.GetHashCode();
+            var key = GetKey(connection, tableName);
 
-            // The database name isolates the tables of the databases of the same server
-            if (!string.IsNullOrWhiteSpace(connection.Database))
-            {
-                key = HashCode.Combine(key, StringComparer.Ordinal.GetHashCode(connection.Database));
-            }
-
-            // The database name is not enough: some providers (i.e.: Oracle, Db2) isolate the tables by the user or the current schema of the connection. Note that the ConnectionString of some connections changes once opened (the password is removed), which only caches the fields once more.
-            if (!string.IsNullOrWhiteSpace(connection.ConnectionString))
-            {
-                key = HashCode.Combine(key, StringComparer.Ordinal.GetHashCode(connection.ConnectionString));
-            }
-
-            // Add the hashcode of the table name
-            if (!string.IsNullOrWhiteSpace(tableName))
-            {
-                key = HashCode.Combine(key, StringComparer.Ordinal.GetHashCode(tableName));
-            }
 
             // Try get the value
             if (!cache.TryGetValue(key, out var result))
