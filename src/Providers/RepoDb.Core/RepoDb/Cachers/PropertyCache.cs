@@ -23,7 +23,7 @@ namespace RepoDb
     /// </summary>
     public static class PropertyCache
     {
-        private static readonly ConcurrentDictionary<int, IEnumerable<ClassProperty>> cache = new();
+        private static readonly ConcurrentDictionary<TypeKey, IEnumerable<ClassProperty>> cache = new();
 
         #region Methods
 
@@ -148,7 +148,7 @@ namespace RepoDb
             }
 
             // Variables
-            var key = GenerateHashCode(entityType);
+            var key = GenerateKey(entityType);
 
             // Try get the value
             if (!cache.TryGetValue(key, out var properties))
@@ -174,13 +174,13 @@ namespace RepoDb
         }
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="type">The type of the data entity.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type type)
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type type)
         {
-            return TypeExtension.GenerateHashCode(type);
+            return TypeExtension.GenerateKey(type);
         }
 
         /// <summary>

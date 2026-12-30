@@ -21,7 +21,7 @@ namespace RepoDb
     /// </summary>
     public static class PrimaryCache
     {
-        private static readonly ConcurrentDictionary<int, ClassProperty> cache = new();
+        private static readonly ConcurrentDictionary<TypeKey, ClassProperty> cache = new();
         private static readonly PrimaryResolver resolver = new PrimaryResolver();
 
         #region Methods
@@ -45,7 +45,7 @@ namespace RepoDb
         public static ClassProperty Get([DynamicallyAccessedMembers(Trimming.Entity)] Type entityType)
         {
             // Variables for the cache
-            var key = GenerateHashCode(entityType);
+            var key = GenerateKey(entityType);
 
             // Try get the value
             if (!cache.TryGetValue(key, out var property))
@@ -71,13 +71,13 @@ namespace RepoDb
         }
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="type">The type of the data entity.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type type)
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type type)
         {
-            return TypeExtension.GenerateHashCode(type);
+            return TypeExtension.GenerateKey(type);
         }
 
         #endregion

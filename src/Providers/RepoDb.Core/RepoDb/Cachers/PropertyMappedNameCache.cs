@@ -25,7 +25,7 @@ namespace RepoDb
     {
         #region Privates
 
-        private static readonly ConcurrentDictionary<int, string> cache = new();
+        private static readonly ConcurrentDictionary<TypeKey, string> cache = new();
         private static IResolver<PropertyInfo, Type, string> resolver = new PropertyMappedNameResolver();
 
         #endregion
@@ -108,7 +108,7 @@ namespace RepoDb
             ThrowNullReferenceException(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = GenerateHashCode(entityType, propertyInfo);
+            var key = GenerateKey(entityType, propertyInfo);
 
             // Try get the value
             if (!cache.TryGetValue(key, out var result))
@@ -134,15 +134,15 @@ namespace RepoDb
         }
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="entityType">The type of the data entity.</param>
         /// <param name="propertyInfo">The instance of <see cref="PropertyInfo"/>.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type entityType,
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type entityType,
             PropertyInfo propertyInfo)
         {
-            return TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            return TypeExtension.GenerateKey(entityType, propertyInfo);
         }
 
         /// <summary>

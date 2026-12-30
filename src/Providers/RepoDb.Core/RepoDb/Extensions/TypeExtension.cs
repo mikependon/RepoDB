@@ -384,6 +384,28 @@ namespace RepoDb.Extensions
         }
 
         /// <summary>
+        /// Generates a key for caching. Unlike <see cref="GenerateHashCode(Type)"/>, two different types never share the same key.
+        /// </summary>
+        /// <param name="type">The type of the data entity.</param>
+        /// <returns>The generated key.</returns>
+        internal static TypeKey GenerateKey(Type type)
+        {
+            return new(type);
+        }
+
+        /// <summary>
+        /// Generates a key for caching. Unlike <see cref="GenerateHashCode(Type, PropertyInfo)"/>, two different properties never share the same key.
+        /// </summary>
+        /// <param name="entityType">The type of the data entity.</param>
+        /// <param name="propertyInfo">The instance of <see cref="PropertyInfo"/>.</param>
+        /// <returns>The generated key.</returns>
+        internal static TypeKey GenerateKey(Type entityType,
+            PropertyInfo propertyInfo)
+        {
+            return new(entityType, propertyInfo);
+        }
+
+        /// <summary>
         /// A helper method to return the instance of <see cref="PropertyInfo"/> object based on name.
         /// </summary>
         /// <typeparam name="T">The target .NET CLR type.</typeparam>
