@@ -131,7 +131,7 @@ namespace RepoDb.PostgreSql.BulkOperations
                 [DynamicallyAccessedMembers(Trimming.Entity)] Type entityType)
             {
                 var targetTableName = tableName ?? ClassMappedNameCache.Get<TEntity>();
-                var hashCode = GetHashCode<TEntity>(targetTableName, mappings);
+                var hashCode = Compiler.GetHashCode(entityType ?? typeof(TEntity), targetTableName, mappings);
 
                 if (cache.TryGetValue(hashCode, out var value))
                 {
@@ -206,14 +206,8 @@ namespace RepoDb.PostgreSql.BulkOperations
                         $"matching with the table columns.");
                 }
 
-                // Cache
-                if (cache.TryAdd(hashCode, func))
-                {
-                    return func;
-                }
-
-                // Throw an error
-                throw new InvalidOperationException($"Failed to add a compiled '{importerType.FullName}.Write' function for '{tableName}'.");
+                // Cache (a concurrent call may have added it first)
+                return cache.GetOrAdd(hashCode, func);
             }
         }
 
@@ -321,7 +315,7 @@ namespace RepoDb.PostgreSql.BulkOperations
                 [DynamicallyAccessedMembers(Trimming.Entity)] Type entityType)
             {
                 var targetTableName = tableName ?? ClassMappedNameCache.Get<TEntity>();
-                var hashCode = GetHashCode<TEntity>(targetTableName, mappings);
+                var hashCode = Compiler.GetHashCode(entityType ?? typeof(TEntity), targetTableName, mappings);
 
                 if (cache.TryGetValue(hashCode, out var value))
                 {
@@ -400,14 +394,8 @@ namespace RepoDb.PostgreSql.BulkOperations
                         $"matching with the table columns.");
                 }
 
-                // Cache
-                if (cache.TryAdd(hashCode, func))
-                {
-                    return func;
-                }
-
-                // Throw an error
-                throw new InvalidOperationException($"Failed to add a compiled '{importerType.FullName}.Write' function for '{tableName}'.");
+                // Cache (a concurrent call may have added it first)
+                return cache.GetOrAdd(hashCode, func);
             }
         }
 
@@ -591,18 +579,9 @@ namespace RepoDb.PostgreSql.BulkOperations
             (tableName ?? ClassMappedNameCache.Get(entityType)).GetHashCode(StringComparison.Ordinal);
 
         /// <summary>
-        /// 
-        /// </summary>
-        /// <typeparam name="TEntity"></typeparam>
-        /// <param name="tableName"></param>
-        /// <param name="mappings"></param>
-        /// <returns></returns>
-        private static int GetHashCode<[DynamicallyAccessedMembers(Trimming.Entity)] TEntity>(string tableName,
-            IEnumerable<PostgreSqlBulkInsertMapItem> mappings) =>
-            GetHashCode(typeof(TEntity), tableName, mappings);
-
-        /// <summary>
-        /// 
+        /// Returns the key of the compiled function. It is composed from the values of the mappings and not from
+        /// <see cref="PostgreSqlBulkInsertMapItem.GetHashCode"/>, which differs per instance, as the mappings are created on every call.
+        /// The entity type is included because the function casts the entity to it.
         /// </summary>
         /// <param name="entityType"></param>
         /// <param name="tableName"></param>
@@ -612,13 +591,17 @@ namespace RepoDb.PostgreSql.BulkOperations
             string tableName,
             IEnumerable<PostgreSqlBulkInsertMapItem> mappings)
         {
-            var hashCode = GetHashCode(entityType, tableName);
+            var hashCode = HashCode.Combine(entityType, GetHashCode(entityType, tableName));
 
             if (mappings?.Any() == true)
             {
                 foreach (var mapping in mappings)
                 {
-                    hashCode += HashCode.Combine(hashCode, mapping.GetHashCode());
+                    hashCode = HashCode.Combine(hashCode,
+                        mapping.SourceColumn,
+                        mapping.DestinationColumn,
+                        mapping.NpgsqlDbType,
+                        mapping.DataTypeName);
                 }
             }
 
