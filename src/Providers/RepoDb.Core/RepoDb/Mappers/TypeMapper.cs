@@ -25,7 +25,7 @@ namespace RepoDb
     {
         #region Privates
 
-        private static readonly ConcurrentDictionary<int, DbType?> maps = new();
+        private static readonly ConcurrentDictionary<TypeKey, DbType?> maps = new();
 
         #endregion
 
@@ -82,7 +82,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(type, "Type");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(type);
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the cache
             if (maps.TryGetValue(key, out var value))
@@ -127,7 +127,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(type, "Type");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(type);
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the value
             maps.TryGetValue(key, out var value);
@@ -155,7 +155,7 @@ namespace RepoDb
         /// <param name="type">The .NET CLR type where the mapping is to be removed.</param>
         public static void Remove(Type type)
         {
-            var key = type.GetHashCode();
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the value
             maps.TryRemove(key, out var _);
@@ -306,7 +306,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(dbType, "DbType");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            var key = TypeExtension.GenerateKey(entityType, propertyInfo);
 
             // Try get the cache
             if (maps.TryGetValue(key, out var value))
@@ -379,7 +379,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            var key = TypeExtension.GenerateKey(entityType, propertyInfo);
 
             // Try get the value
             maps.TryGetValue(key, out var value);
@@ -437,7 +437,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            var key = TypeExtension.GenerateKey(entityType, propertyInfo);
 
             // Try get the value
             maps.TryRemove(key, out var _);

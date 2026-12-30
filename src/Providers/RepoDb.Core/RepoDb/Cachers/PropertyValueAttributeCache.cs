@@ -25,7 +25,7 @@ namespace RepoDb
     {
         #region Privates
 
-        private static readonly ConcurrentDictionary<int, IEnumerable<PropertyValueAttribute>> cache = new();
+        private static readonly ConcurrentDictionary<TypeKey, IEnumerable<PropertyValueAttribute>> cache = new();
 
         #endregion
 
@@ -93,7 +93,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            var key = TypeExtension.GenerateKey(entityType, propertyInfo);
 
             // Try get the value
             if (!cache.TryGetValue(key, out var result))
@@ -131,7 +131,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(type, "Type");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(type);
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the value
             if (!cache.TryGetValue(key, out var result))

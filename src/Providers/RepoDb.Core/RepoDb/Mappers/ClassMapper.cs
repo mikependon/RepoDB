@@ -23,7 +23,7 @@ namespace RepoDb
     {
         #region Privates
 
-        private static readonly ConcurrentDictionary<int, string> maps = new();
+        private static readonly ConcurrentDictionary<TypeKey, string> maps = new();
 
         #endregion
 
@@ -82,7 +82,7 @@ namespace RepoDb
             StringExtension.ThrowIfNullOrWhiteSpace(name, "name");
 
             // Variables
-            var key = type.GetHashCode();
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the cache
             if (maps.TryGetValue(key, out var value))
@@ -124,7 +124,7 @@ namespace RepoDb
         /// <returns>The mapped name of the class.</returns>
         public static string Get(Type type)
         {
-            var key = type.GetHashCode();
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the value
             maps.TryGetValue(key, out var value);
@@ -153,7 +153,7 @@ namespace RepoDb
         /// <param name="type">The target type.</param>
         public static void Remove(Type type)
         {
-            var key = type.GetHashCode();
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the value
             maps.TryRemove(key, out var _);
