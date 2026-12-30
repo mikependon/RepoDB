@@ -25,7 +25,7 @@ namespace RepoDb
     {
         #region Privates
 
-        private static readonly ConcurrentDictionary<int, IEnumerable<PropertyValueAttribute>> maps = new();
+        private static readonly ConcurrentDictionary<TypeKey, IEnumerable<PropertyValueAttribute>> maps = new();
 
         #endregion
 
@@ -319,7 +319,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(attributes, "Attributes");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            var key = TypeExtension.GenerateKey(entityType, propertyInfo);
 
             // Add to the cache
             if (maps.TryGetValue(key, out var value))
@@ -402,7 +402,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            var key = TypeExtension.GenerateKey(entityType, propertyInfo);
 
             // Try get the value
             maps.TryGetValue(key, out var value);
@@ -469,7 +469,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            var key = TypeExtension.GenerateKey(entityType, propertyInfo);
 
             // Try get the value
             maps.TryRemove(key, out var _);
@@ -535,7 +535,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(attributes, "Attributes");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(type);
+            var key = TypeExtension.GenerateKey(type);
 
             // Add to the cache
             if (maps.TryGetValue(key, out var value))
@@ -580,7 +580,7 @@ namespace RepoDb
             ObjectExtension.ThrowIfNull(type, "Type");
 
             // Variables
-            var key = TypeExtension.GenerateHashCode(type);
+            var key = TypeExtension.GenerateKey(type);
 
             // Try get the value
             maps.TryGetValue(key, out var value);

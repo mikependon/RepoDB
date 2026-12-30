@@ -20,7 +20,7 @@ namespace RepoDb
     /// </summary>
     public static class FieldCache
     {
-        private static readonly ConcurrentDictionary<int, IEnumerable<Field>> cache = new();
+        private static readonly ConcurrentDictionary<TypeKey, IEnumerable<Field>> cache = new();
 
         #region Methods
 
@@ -48,7 +48,7 @@ namespace RepoDb
             }
 
             // Variables
-            var key = GenerateHashCode(entityType);
+            var key = GenerateKey(entityType);
 
             // Try get the value
             if (!cache.TryGetValue(key, out var result))
@@ -74,13 +74,13 @@ namespace RepoDb
         }
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="type">The type of the data entity.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type type)
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type type)
         {
-            return TypeExtension.GenerateHashCode(type);
+            return TypeExtension.GenerateKey(type);
         }
 
         #endregion

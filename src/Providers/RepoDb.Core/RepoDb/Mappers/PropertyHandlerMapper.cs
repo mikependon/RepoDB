@@ -25,7 +25,7 @@ namespace RepoDb
     {
         #region Privates
 
-        private static readonly ConcurrentDictionary<int, object> maps = new();
+        private static readonly ConcurrentDictionary<TypeKey, object> maps = new();
 
         #endregion
 
@@ -94,7 +94,7 @@ namespace RepoDb
             Guard(propertyHandlerType);
 
             // Variables for cache
-            var key = GenerateHashCode(type);
+            var key = GenerateKey(type);
 
             // Try get the mappings
             if (maps.TryGetValue(key, out var value))
@@ -144,7 +144,7 @@ namespace RepoDb
             GuardPresence(type);
 
             // Get the value
-            maps.TryGetValue(GenerateHashCode(type), out var value);
+            maps.TryGetValue(GenerateKey(type), out var value);
 
             // Check the result
             if (value == null || value is TPropertyHandler)
@@ -179,7 +179,7 @@ namespace RepoDb
             GuardPresence(type);
 
             // Variables for cache
-            var key = GenerateHashCode(type);
+            var key = GenerateKey(type);
 
             // Try get the value
             maps.TryRemove(key, out var _);
@@ -470,7 +470,7 @@ namespace RepoDb
             }
 
             // Variables
-            var key = GenerateHashCode(entityType, propertyInfo);
+            var key = GenerateKey(entityType, propertyInfo);
 
             // Try get the cache
             if (maps.TryGetValue(key, out var value))
@@ -563,7 +563,7 @@ namespace RepoDb
             ThrowNullReferenceException(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = GenerateHashCode(entityType, propertyInfo);
+            var key = GenerateKey(entityType, propertyInfo);
             var result = default(TPropertyHandler);
 
             // Try get the value
@@ -657,7 +657,7 @@ namespace RepoDb
             ThrowNullReferenceException(propertyInfo, "PropertyInfo");
 
             // Variables
-            var key = GenerateHashCode(entityType, propertyInfo);
+            var key = GenerateKey(entityType, propertyInfo);
 
             // Try to remove the value
             maps.TryRemove(key, out var _);
@@ -680,25 +680,25 @@ namespace RepoDb
         #region Helpers
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="type">The type of the data entity.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type type)
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type type)
         {
-            return TypeExtension.GenerateHashCode(type);
+            return TypeExtension.GenerateKey(type);
         }
 
         /// <summary>
-        /// Generates a hashcode for caching.
+        /// Generates a key for caching.
         /// </summary>
         /// <param name="entityType">The type of the data entity.</param>
         /// <param name="propertyInfo">The instance of <see cref="PropertyInfo"/>.</param>
-        /// <returns>The generated hashcode.</returns>
-        private static int GenerateHashCode(Type entityType,
+        /// <returns>The generated key.</returns>
+        private static TypeKey GenerateKey(Type entityType,
             PropertyInfo propertyInfo)
         {
-            return TypeExtension.GenerateHashCode(entityType, propertyInfo);
+            return TypeExtension.GenerateKey(entityType, propertyInfo);
         }
 
         /// <summary>
