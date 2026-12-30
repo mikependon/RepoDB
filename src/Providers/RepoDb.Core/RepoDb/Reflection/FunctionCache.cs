@@ -8,6 +8,7 @@
 #endregion
 
 using System.Diagnostics.CodeAnalysis;
+using RepoDb.Enumerations;
 using RepoDb.Extensions;
 using RepoDb.Interfaces;
 using RepoDb.Reflection;
@@ -28,23 +29,24 @@ namespace RepoDb
         #region Helpers
 
         /// <summary>
-        /// 
+        /// Generates a key from the names and the types of the fields of the reader, in the order of their ordinals.
         /// </summary>
-        /// <param name="reader"></param>
-        /// <returns></returns>
-        private static long GetReaderFieldsHashCode(DbDataReader reader)
+        /// <param name="reader">The instance of <see cref="DbDataReader"/> object.</param>
+        /// <returns>The generated key.</returns>
+        private static SequenceKey<(string, Type)> GetReaderFieldsKey(DbDataReader reader)
         {
-            long hashCode = 0;
-
-            if (reader is not null)
+            if (reader is null)
             {
-                for (var ordinal = 0; ordinal < reader.FieldCount; ordinal++)
-                {
-                    hashCode = HashCode.Combine(hashCode, reader.GetName(ordinal), ordinal, reader.GetFieldType(ordinal));
-                }
+                return new SequenceKey<(string, Type)>(null);
             }
 
-            return hashCode;
+            var fields = new (string, Type)[reader.FieldCount];
+            for (var ordinal = 0; ordinal < fields.Length; ordinal++)
+            {
+                fields[ordinal] = (reader.GetName(ordinal), reader.GetFieldType(ordinal));
+            }
+
+            return new SequenceKey<(string, Type)>(fields);
         }
 
         #endregion
@@ -74,7 +76,7 @@ namespace RepoDb
         /// <typeparam name="TResult"></typeparam>
         private static class DataReaderToTypeCache<[DynamicallyAccessedMembers(Trimming.Entity)] TResult>
         {
-            private static ConcurrentDictionary<long, Func<DbDataReader, TResult>> cache = new();
+            private static ConcurrentDictionary<(SequenceKey<(string, Type)>, ConversionType), Func<DbDataReader, TResult>> cache = new();
 
             /// <summary>
             /// 
@@ -96,9 +98,9 @@ namespace RepoDb
             /// </summary>
             /// <param name="reader"></param>
             /// <returns></returns>
-            private static long GetKey(DbDataReader reader)
+            private static (SequenceKey<(string, Type)>, ConversionType) GetKey(DbDataReader reader)
             {
-                return HashCode.Combine(GetReaderFieldsHashCode(reader), typeof(TResult).GetHashCode(), GlobalConfiguration.Options.ConversionType);
+                return (GetReaderFieldsKey(reader), GlobalConfiguration.Options.ConversionType);
             }
         }
 
@@ -129,7 +131,7 @@ namespace RepoDb
         /// </summary>
         private static class DataReaderToExpandoObjectCache
         {
-            private static ConcurrentDictionary<long, Func<DbDataReader, dynamic>> cache = new();
+            private static ConcurrentDictionary<(SequenceKey<(string, Type)>, ConversionType), Func<DbDataReader, dynamic>> cache = new();
 
             /// <summary>
             /// 
@@ -156,9 +158,9 @@ namespace RepoDb
             /// </summary>
             /// <param name="reader"></param>
             /// <returns></returns>
-            private static long GetKey(DbDataReader reader)
+            private static (SequenceKey<(string, Type)>, ConversionType) GetKey(DbDataReader reader)
             {
-                return HashCode.Combine(GetReaderFieldsHashCode(reader), GlobalConfiguration.Options.ConversionType);
+                return (GetReaderFieldsKey(reader), GlobalConfiguration.Options.ConversionType);
             }
         }
 
@@ -200,7 +202,7 @@ namespace RepoDb
         /// </summary>
         private static class DataEntityDbParameterSetterCache
         {
-            private static ConcurrentDictionary<long, Action<DbCommand, object>> cache = new();
+            private static ConcurrentDictionary<(Type, string, SequenceKey<DbField>, SequenceKey<DbField>, ConversionType), Action<DbCommand, object>> cache = new();
 
             /// <summary>
             /// 
@@ -242,27 +244,16 @@ namespace RepoDb
             /// <param name="inputFields"></param>
             /// <param name="outputFields"></param>
             /// <returns></returns>
-            private static long GetKey(Type entityType,
+            private static (Type, string, SequenceKey<DbField>, SequenceKey<DbField>, ConversionType) GetKey(Type entityType,
                 string cacheKey,
                 IEnumerable<DbField> inputFields,
                 IEnumerable<DbField> outputFields)
             {
-                var key = HashCode.Combine((long)entityType.GetHashCode(), StringComparer.Ordinal.GetHashCode(cacheKey), GlobalConfiguration.Options.ConversionType);
-                if (inputFields != null)
-                {
-                    foreach (var field in inputFields)
-                    {
-                        key = HashCode.Combine(key,field.GetHashCode());
-                    }
-                }
-                if (outputFields != null)
-                {
-                    foreach (var field in outputFields)
-                    {
-                        key = HashCode.Combine(key,field.GetHashCode());
-                    }
-                }
-                return key;
+                return (entityType,
+                    cacheKey,
+                    new SequenceKey<DbField>(inputFields),
+                    new SequenceKey<DbField>(outputFields),
+                    GlobalConfiguration.Options.ConversionType);
             }
         }
 
@@ -301,7 +292,7 @@ namespace RepoDb
         /// </summary>
         private static class DataEntityListDbParameterSetterCache
         {
-            private static ConcurrentDictionary<long, Action<DbCommand, IList<object>>> cache = new();
+            private static ConcurrentDictionary<(Type, int, string, SequenceKey<DbField>, SequenceKey<DbField>, ConversionType), Action<DbCommand, IList<object>>> cache = new();
 
             /// <summary>
             /// 
@@ -356,29 +347,18 @@ namespace RepoDb
             /// <param name="outputFields"></param>
             /// <param name="batchSize"></param>
             /// <returns></returns>
-            private static long GetKey(Type entityType,
+            private static (Type, int, string, SequenceKey<DbField>, SequenceKey<DbField>, ConversionType) GetKey(Type entityType,
                 string cacheKey,
                 IEnumerable<DbField> inputFields,
                 IEnumerable<DbField> outputFields,
                 int batchSize)
             {
-                var key = HashCode.Combine((long)entityType.GetHashCode(), batchSize.GetHashCode(), cacheKey != null ? StringComparer.Ordinal.GetHashCode(cacheKey) : (int?)null, GlobalConfiguration.Options.ConversionType);
-
-                if (inputFields?.Any() == true)
-                {
-                    foreach (var field in inputFields)
-                    {
-                        key = HashCode.Combine(key,field.GetHashCode());
-                    }
-                }
-                if (outputFields?.Any() == true)
-                {
-                    foreach (var field in outputFields)
-                    {
-                        key = HashCode.Combine(key, field.GetHashCode());
-                    }
-                }
-                return key;
+                return (entityType,
+                    batchSize,
+                    cacheKey,
+                    new SequenceKey<DbField>(inputFields),
+                    new SequenceKey<DbField>(outputFields),
+                    GlobalConfiguration.Options.ConversionType);
             }
         }
 
@@ -415,7 +395,7 @@ namespace RepoDb
         private static class DbCommandToPropertyCache<[DynamicallyAccessedMembers(Trimming.Entity)] TEntity>
             where TEntity : class
         {
-            private static ConcurrentDictionary<long, Action<TEntity, DbCommand>> cache = new();
+            private static ConcurrentDictionary<(Field, string, int, ConversionType), Action<TEntity, DbCommand>> cache = new();
 
             /// <summary>
             /// 
@@ -430,7 +410,7 @@ namespace RepoDb
                 int index,
                 IDbSetting dbSetting = null)
             {
-                var key = HashCode.Combine((long)typeof(TEntity).GetHashCode(), field.GetHashCode(), StringComparer.Ordinal.GetHashCode(parameterName), index.GetHashCode(), GlobalConfiguration.Options.ConversionType);
+                var key = (field, parameterName, index, GlobalConfiguration.Options.ConversionType);
                 if (!cache.TryGetValue(key, out var func))
                 {
                     func = FunctionFactory.CompileDbCommandToProperty<TEntity>(field, parameterName, index, dbSetting);
@@ -465,7 +445,7 @@ namespace RepoDb
         /// </summary>
         private static class DataEntityPropertySetterCache
         {
-            private static ConcurrentDictionary<long, Action<object, object>> cache = new();
+            private static ConcurrentDictionary<(Type, Field, ConversionType), Action<object, object>> cache = new();
 
             /// <summary>
             /// 
@@ -476,7 +456,7 @@ namespace RepoDb
             internal static Action<object, object> Get([DynamicallyAccessedMembers(Trimming.Entity)] Type type,
                 Field field)
             {
-                var key = HashCode.Combine(type.GetHashCode(), field.GetHashCode(), GlobalConfiguration.Options.ConversionType);
+                var key = (type, field, GlobalConfiguration.Options.ConversionType);
                 if (!cache.TryGetValue(key, out var func))
                 {
                     if (TypeCache.Get(type).IsDictionaryStringObject())
@@ -520,7 +500,7 @@ namespace RepoDb
         /// </summary>
         private static class PlainTypeToDbParametersCompiledFunctionCache
         {
-            private static ConcurrentDictionary<long, Action<DbCommand, object>> cache = new();
+            private static ConcurrentDictionary<(Type, Type, ConversionType), Action<DbCommand, object>> cache = new();
 
             /// <summary>
             /// 
@@ -537,7 +517,7 @@ namespace RepoDb
                 {
                     return null;
                 }
-                var key = HashCode.Combine(paramType.GetHashCode(), (entityType?.GetHashCode() ?? 0), GlobalConfiguration.Options.ConversionType);
+                var key = (paramType, entityType, GlobalConfiguration.Options.ConversionType);
                 if (!cache.TryGetValue(key, out var func))
                 {
                     if (paramType.IsPlainType())
