@@ -106,6 +106,18 @@ namespace RepoDb.Requests
             return (this.hashCode = computedHashCode).Value;
         }
 
+        /// <summary>
+        /// Compares the arguments of the operation against the ones of the given <see cref="MaxAllRequest"/> object.
+        /// </summary>
+        /// <param name="other">The request to be compared to the current request.</param>
+        /// <returns>True if the arguments are equal.</returns>
+        protected override bool EqualsArguments(BaseRequest other)
+        {
+            var request = (MaxAllRequest)other;
+            return Equals(Field, request.Field) &&
+                string.Equals(Hints, request.Hints, StringComparison.Ordinal);
+        }
+
         #endregion
     }
 }
